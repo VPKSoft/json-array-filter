@@ -10,7 +10,13 @@ export type Operators<V> = {
     ? { gt?: V; gte?: V; lt?: V; lte?: V }
     : unknown) &
     ([V] extends [string]
-        ? { contains?: string; startsWith?: string; endsWith?: string }
+        ? {
+              contains?: string;
+              startsWith?: string;
+              endsWith?: string;
+              /** SQL LIKE pattern: `%` is any text, `_` is one character, `\` escapes. */
+              like?: string;
+          }
         : unknown);
 
 /**

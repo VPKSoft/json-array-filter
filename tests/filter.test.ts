@@ -76,6 +76,100 @@ test("operators", () => {
     expect(ids({ name: { gt: "Bob" } })).toStrictEqual([1, 2]);
 });
 
+const matches = (value: unknown, pattern: string) => {
+    return compile<any>({ v: { like: pattern } })({ v: value });
+};
+
+test("like", () => {
+    expect(ids({ surname: { like: "Sm%" } })).toStrictEqual([1]);
+    expect(ids({ name: { like: "J__n" } })).toStrictEqual([1]);
+    expect(ids({ address: { street: { like: "%Main%" } } })).toStrictEqual([
+        1, 3,
+    ]);
+
+    const cases: [value: unknown, pattern: string, expected: boolean][] = [
+        ["abc", "abc", true],
+        ["abcd", "abc", false],
+        ["Abc", "abc%", false],
+        ["", "", true],
+        ["", "%", true],
+        ["", "_", false],
+        ["a", "", false],
+        ["abc", "%%", true],
+        ["abc", "%b%", true],
+        ["abc", "a%c", true],
+        ["aba", "ab%ba", false],
+        ["abba", "ab%ba", true],
+        ["a1b2c", "a%b%c", true],
+        ["ab", "a%b%b", false],
+        ["abab", "%ab%ab%", true],
+        ["aba", "%ab%ab%", false],
+        ["abc", "_%_%_", true],
+        ["ab", "_%_%_", false],
+        ["aab", "%a_", true],
+        ["one\ntwo", "one%two", true],
+        ["a\nb", "a_b", true],
+        ["a😀b", "a_b", true],
+        ["a😀b", "a__b", false],
+        ["😀😀x", "%_x", true],
+        // Regular expression characters are plain text.
+        ["abc", "a.c", false],
+        ["a.c", "a.c", true],
+        ["(a+)[b]$", "(a+)%$", true],
+        // Escapes.
+        ["100%", "100\\%", true],
+        ["1000", "100\\%", false],
+        ["a_b", "a\\__", true],
+        ["axb", "a\\__", false],
+        ["a\\b", "a\\\\b", true],
+        // Only strings match.
+        [null, "%", false],
+        [undefined, "%", false],
+        [5, "5", false],
+        [["a"], "%a%", false],
+    ];
+    for (const [value, pattern, expected] of cases) {
+        expect([value, pattern, matches(value, pattern)]).toStrictEqual([
+            value,
+            pattern,
+            expected,
+        ]);
+    }
+});
+
+test("like agrees with a regular expression on all short patterns", () => {
+    const words = (alphabet: string[], length: number): string[] => {
+        return length === 0
+            ? [""]
+            : words(alphabet, length - 1).flatMap((w) =>
+                  w.length === length - 1
+                      ? [w, ...alphabet.map((c) => w + c)]
+                      : [w],
+              );
+    };
+    const values = words(["a", "b"], 5);
+    const wrong: string[] = [];
+    for (const pattern of words(["a", "b", "%", "_"], 5)) {
+        const test = compile<string>({ like: pattern });
+        const regex = new RegExp(
+            `^${pattern.replaceAll("%", ".*").replaceAll("_", ".")}$`,
+        );
+        for (const value of values) {
+            if (test(value) !== regex.test(value))
+                wrong.push(`${value} like ${pattern}`);
+        }
+    }
+    expect(wrong).toStrictEqual([]);
+});
+
+test("like stays fast with many wildcards", () => {
+    const value = "a".repeat(5000);
+    const start = performance.now();
+    expect(matches(value, `${"%a".repeat(30)}%b`)).toBe(false);
+    expect(matches(value, `${"%a_".repeat(30)}%b`)).toBe(false);
+    expect(performance.now() - start).toBeLessThan(1000);
+});
+
 test('"and" binds tighter than "or", and nesting groups', () => {
     expect(
         ids([{ id: 1 }, "or", { id: 2 }, "and", { name: "Bob" }]),
@@ -164,6 +258,8 @@ test("malformed expressions are rejected with a path", () => {
     bad({ id: { gt: null } }, "expression.id.gt");
     bad({ id: { in: 5 } }, "expression.id.in");
     bad({ id: { eq: [1] } }, "expression.id.eq");
+    bad({ name: { like: 5 } }, "expression.name.like");
+    bad({ name: { like: "a\\" } }, "expression.name.like");
 });
 
 test("the types catch mistakes", () => {
@@ -175,6 +271,8 @@ test("the types catch mistakes", () => {
         compile<Person>({ id: { gt: "1" } });
         // @ts-expect-error string operator on a number
         compile<Person>({ id: { startsWith: "1" } });
+        // @ts-expect-error string operator on a number
+        compile<Person>({ id: { like: "1%" } });
         // @ts-expect-error unknown nested field
         compile<Person>({ address: { town: "x" } });
     });

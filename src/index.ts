@@ -83,6 +83,104 @@ const equality = (
     return make(x);
 };
 
+// Wildcards of a parsed "like" pattern. Code points are never negative.
+const anyText = -1;
+const oneCharacter = -2;
+
+/** Code points and wildcards of a "like" pattern. */
+const parseLike = (pattern: string, path: string): number[] => {
+    const tokens: number[] = [];
+    let escaped = false;
+    for (const character of pattern) {
+        if (!escaped && character === "\\") {
+            escaped = true;
+            continue;
+        }
+        if (!escaped && character === "%") tokens.push(anyText);
+        else if (!escaped && character === "_") tokens.push(oneCharacter);
+        else tokens.push(character.codePointAt(0)!);
+        escaped = false;
+    }
+    if (escaped) {
+        throw new FilterExpressionError(
+            '"like" pattern ends with an unfinished escape',
+            path,
+        );
+    }
+    return tokens;
+};
+
+// On a mismatch only the latest "%" takes one more character. Earlier ones never need to be
+// retried, so the time is at most text length times pattern length, unlike with a regex.
+const matchesTokens = (tokens: readonly number[], v: string): boolean => {
+    let t = 0;
+    let i = 0;
+    let retryToken = -1;
+    let retryIndex = 0;
+    while (i < v.length) {
+        const token = tokens[t];
+        const code = v.codePointAt(i)!;
+        if (token === anyText) {
+            retryToken = ++t;
+            retryIndex = i;
+        } else if (token === oneCharacter || token === code) {
+            t++;
+            i += code > 0xffff ? 2 : 1;
+        } else if (retryToken >= 0) {
+            t = retryToken;
+            retryIndex += v.codePointAt(retryIndex)! > 0xffff ? 2 : 1;
+            i = retryIndex;
+        } else {
+            return false;
+        }
+    }
+    while (tokens[t] === anyText) t++;
+    return t === tokens.length;
+};
+
+const like = (pattern: string, path: string): Test => {
+    const tokens = parseLike(pattern, path);
+    if (tokens.includes(oneCharacter)) {
+        return (v) => typeof v === "string" && matchesTokens(tokens, v);
+    }
+
+    // Without "_" the pattern is plain text between "%"s, which string methods find faster.
+    const parts = [""];
+    for (const token of tokens) {
+        if (token === anyText) parts.push("");
+        else parts[parts.length - 1] += String.fromCodePoint(token);
+    }
+    const first = parts[0]!;
+    if (parts.length === 1) return (v) => v === first;
+    const last = parts[parts.length - 1]!;
+    const middle = parts.slice(1, -1).filter((part) => part !== "");
+    if (middle.length === 0) {
+        if (!last) return (v) => typeof v === "string" && v.startsWith(first);
+        if (!first) return (v) => typeof v === "string" && v.endsWith(last);
+    }
+    if (middle.length === 1 && !first && !last) {
+        const only = middle[0]!;
+        return (v) => typeof v === "string" && v.includes(only);
+    }
+    const minLength = first.length + last.length;
+    return (v) => {
+        if (
+            typeof v !== "string" ||
+            v.length < minLength ||
+            !v.startsWith(first) ||
+            !v.endsWith(last)
+        )
+            return false;
+        let from = first.length;
+        for (let i = 0; i < middle.length; i++) {
+            const at = v.indexOf(middle[i]!, from);
+            if (at < 0) return false;
+            from = at + middle[i]!.length;
+        }
+        return from <= v.length - last.length;
+    };
+};
+
 const operators = new Map<string, (operand: unknown, path: string) => Test>([
     ["eq", (x, path) => equality("eq", eq, x, path)],
     ["ne", (x, path) => equality("ne", ne, x, path)],
@@ -132,6 +230,7 @@ const operators = new Map<string, (operand: unknown, path: string) => Test>([
             return (v) => typeof v === "string" && v.endsWith(s);
         },
     ],
+    ["like", (x, path) => like(text("like", x, path), path)],
 ]);
 
 const always: Test = () => {

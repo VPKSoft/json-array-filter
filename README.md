@@ -37,7 +37,8 @@ Annotate the constant with `Expression<Person>` (or add `as const`). Without tha
 
 - Fields in one object must all match. A bare value means equality.
 - Arrays join conditions with `"and"` and `"or"`. `"and"` binds tighter; nest arrays to group: `[[a, "or", b], "and", c]`.
-- `eq`, `ne`, `in` work on any plain value; `gt`, `gte`, `lt`, `lte` on numbers and strings; `contains`, `startsWith`, `endsWith` on strings. `contains` also finds a plain value in an array field.
+- `eq`, `ne`, `in` work on any plain value; `gt`, `gte`, `lt`, `lte` on numbers and strings; `contains`, `startsWith`, `endsWith`, `like` on strings. `contains` also finds a plain value in an array field.
+- `like` takes an SQL-style pattern that must cover the whole string: `%` matches any text, also none, and `_` matches exactly one character. `{ surname: { like: "Sm%" } }` matches `"Smith"`. It is case-sensitive. A backslash makes the next character literal, so `"100\\%"` in code or JSON matches `100%`.
 - Comparisons never convert types: `{ gt: 0 }` does not match `"10"` or `null`.
 - A missing property counts as `null`, so `ne` matches it.
 - `{}` matches everything. A malformed expression throws `FilterExpressionError` with the path of the problem.
