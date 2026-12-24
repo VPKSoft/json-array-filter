@@ -42,8 +42,11 @@ const blockSize = 10_000;
 /** One block of rows as JSON. The seed depends on the block, so blocks can be made in any order. */
 function makeBlock(start: number, size: number): string {
     let seed = 20261224 + start;
-    const random = (k: number) => (seed = (seed * 48271) % 2147483647) % k;
-    const pick = <T>(list: readonly T[]): T => list[random(list.length)]!;
+    const random = (k: number) => {
+ seed = (seed * 48271) % 2147483647;
+ return seed % k;
+};
+    const pick = <T,>(list: readonly T[]): T => list[random(list.length)]!;
     const two = (n: number) => String(n).padStart(2, "0");
     const make = (id: number): Row => {
         const first = pick(firsts);

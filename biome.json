@@ -1,0 +1,75 @@
+{
+    "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+    "vcs": {
+        "enabled": true,
+        "clientKind": "git",
+        "useIgnoreFile": true
+    },
+    "files": {
+        "ignoreUnknown": false,
+        "includes": [
+            "**",
+            "!**/.vscode",
+            "!bench/large/results",
+            "!bench/large/results.md"
+        ]
+    },
+    "formatter": {
+        "enabled": true,
+        "indentStyle": "space",
+        "indentWidth": 4
+    },
+    "assist": {
+        "actions": {
+            "source": {
+                "organizeImports": "on"
+            }
+        }
+    },
+    "linter": {
+        "enabled": true,
+        "rules": {
+            "preset": "recommended",
+            "style": {
+                "noDefaultExport": "error",
+                "noNonNullAssertion": "off"
+            },
+            "complexity": {
+                "useArrowFunction": "error"
+            },
+            "suspicious": {
+                "noExplicitAny": "off"
+            }
+        }
+    },
+    "javascript": {
+        "formatter": {
+            "quoteStyle": "double"
+        }
+    },
+    "overrides": [
+        {
+            "includes": [
+                "*.config.ts",
+                "*.config.mts",
+                "*.config.js"
+            ],
+            "linter": {
+                "rules": {
+                    "style": {
+                        "noDefaultExport": "off"
+                    }
+                }
+            }
+        },
+        {
+            "includes": [
+                "**/*.yml",
+                "**/*.yaml"
+            ],
+            "formatter": {
+                "indentWidth": 2
+            }
+        }
+    ]
+}

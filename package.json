@@ -1,35 +1,103 @@
 {
-  "name": "json-array-filter",
-  "version": "0.1.0",
-  "private": true,
-  "description": "Typed JSON array filtering with expressions compiled to closures (no eval)",
-  "type": "module",
-  "main": "./dist/src/index.js",
-  "types": "./dist/src/index.d.ts",
-  "files": [
-    "dist/src"
-  ],
-  "scripts": {
-    "build": "tsc",
-    "test": "tsc && node --test dist/test/*.test.js",
-    "bench": "tsc && node dist/bench/bench.js",
-    "bench:large": "tsc && node dist/bench/large/run.js"
-  },
-  "devDependencies": {
-    "@types/jmespath": "0.15.2",
-    "@types/lodash": "4.17.28",
-    "@types/node": "^22.0.0",
-    "@types/ramda": "0.32.0",
-    "@types/underscore": "1.13.0",
-    "es-toolkit": "1.54.0",
-    "jmespath": "0.16.0",
-    "jsonpath-plus": "11.3.0",
-    "lodash": "4.18.1",
-    "mingo": "^7.2.8",
-    "ramda": "0.33.0",
-    "remeda": "2.62.4",
-    "sift": "17.1.4",
-    "typescript": "^7.1.2",
-    "underscore": "1.13.9"
-  }
+    "name": "json-array-filter",
+    "version": "0.1.0",
+    "description": "Filter arrays of JSON objects with typed, JSON-serializable expressions compiled to closures (no eval, no dependencies)",
+    "type": "commonjs",
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.mjs",
+    "types": "./dist/index.d.cts",
+    "exports": {
+        ".": {
+            "import": {
+                "types": "./dist/index.d.mts",
+                "default": "./dist/index.mjs"
+            },
+            "require": {
+                "types": "./dist/index.d.cts",
+                "default": "./dist/index.cjs"
+            }
+        },
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "dist"
+    ],
+    "sideEffects": false,
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "build": "tsdown",
+        "typecheck": "tsc --noEmit && tsc --noEmit -p tests && tsc --noEmit -p bench",
+        "test": "jest",
+        "lint": "biome check",
+        "lint-fix": "biome check --write",
+        "check-exports": "attw --pack . && publint",
+        "bench": "npm run build && node bench/bench.mts",
+        "bench:large": "npm run build && node bench/large/run.mts",
+        "verify": "npm run lint && npm run typecheck && npm run build && npm test && npm run check-exports",
+        "prepublishOnly": "npm run lint && npm run typecheck && npm run build && npm test"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/VPKSoft/json-array-filter.git"
+    },
+    "keywords": [
+        "json",
+        "array",
+        "filter",
+        "query",
+        "expression",
+        "predicate",
+        "typescript",
+        "typed",
+        "csp",
+        "no-eval"
+    ],
+    "author": "Petteri Kautonen",
+    "license": "MIT",
+    "bugs": {
+        "url": "https://github.com/VPKSoft/json-array-filter/issues"
+    },
+    "homepage": "https://github.com/VPKSoft/json-array-filter#readme",
+    "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.6",
+        "@biomejs/biome": "2.6.11",
+        "@swc/core": "^1.16.31",
+        "@swc/jest": "^0.2.39",
+        "@types/jest": "^30.0.0",
+        "@types/jmespath": "0.15.2",
+        "@types/lodash": "4.17.28",
+        "@types/node": "^22.20.8",
+        "@types/ramda": "0.32.0",
+        "@types/underscore": "1.13.0",
+        "es-toolkit": "1.54.0",
+        "jest": "^30.5.2",
+        "jmespath": "0.16.0",
+        "jsonpath-plus": "11.3.0",
+        "lodash": "4.18.1",
+        "mingo": "^7.2.8",
+        "publint": "^0.3.25",
+        "ramda": "0.33.0",
+        "remeda": "2.62.4",
+        "sift": "17.1.4",
+        "tsdown": "^0.23.11",
+        "typescript": "^7.1.2",
+        "underscore": "1.13.9"
+    },
+    "devEngines": {
+        "runtime": {
+            "name": "node",
+            "version": ">=22.18",
+            "onFail": "warn"
+        }
+    },
+    "overrides": {
+        "glob": "^15.0.9",
+        "minimatch": "^11.0.19"
+    },
+    "allowScripts": {
+        "@swc/core": false,
+        "@parcel/watcher": false
+    }
 }

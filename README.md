@@ -1,9 +1,21 @@
-# JSON array filter
+# json-array-filter
 
 Filters arrays of JSON objects with a typed expression that is compiled into plain closures. It uses no `eval` or `new Function`, so it works under a strict Content Security Policy, and it has no runtime dependencies.
 
+The package ships CommonJS and ES module builds with type declarations and supports Node.js 22 or later and bundlers.
+
+## Install
+
+```sh
+npm install json-array-filter
+```
+
+## Usage
+
 ```ts
-import { compile, filter, type Expression } from "./src/index.js";
+import { compile, filter, type Expression } from "json-array-filter";
+
+type Person = { id: number; surname: string; address: { city: string } };
 
 const expression: Expression<Person> = [
     {
@@ -35,6 +47,27 @@ Annotate the constant with `Expression<Person>` (or add `as const`). Without tha
 
 Conditions on objects inside an array field are not supported.
 
-## Commands
+## Development
 
-`npm install`, then `npm test` or `npm run bench`. `npm run bench:large` compares this library with lodash, es-toolkit, Underscore, Remeda, Ramda, jsonpath-plus, jmespath and sift on 10,000 to 10 million objects; see [the comparison](bench/large/README.md). Those libraries and `mingo` are only used by the benchmarks.
+The project setup comes from [npm-ts-template](https://github.com/VPKSoftOrg/npm-ts-template). Development uses Node.js 26 (see `.nvmrc`) and needs at least 22.18.
+
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Builds CommonJS, ES module and type declaration files into `dist` with tsdown |
+| `npm test` | Runs the tests with Jest |
+| `npm run typecheck` | Type checks the source, the tests and the benchmarks |
+| `npm run lint`, `npm run lint-fix` | Checks, or fixes, linting and formatting with Biome |
+| `npm run check-exports` | Checks that the packed package resolves for CommonJS, ES module and bundler users |
+| `npm run verify` | Runs all of the checks above |
+| `npm run bench` | Compares this library with handwritten code, sift and mingo |
+| `npm run bench:large` | Compares it with lodash, es-toolkit, Underscore, Remeda, Ramda, jsonpath-plus, jmespath and sift on 10,000 to 10 million objects; see [the comparison](bench/large/README.md) |
+
+The benchmarks measure the built package. The other libraries are only used by them.
+
+## Publish
+
+Update the `version` in `package.json`, run `npm run check-exports`, log in with `npm login` and run `npm publish`. It lints, type checks, builds and tests the package first.
+
+## License
+
+[MIT](LICENSE)

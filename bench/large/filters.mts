@@ -6,8 +6,8 @@ import * as R from "ramda";
 import * as remeda from "remeda";
 import siftModule from "sift";
 import underscore from "underscore";
-import { filter, type Expression } from "../../src/index.js";
-import type { Row } from "./data.js";
+import { filter, type Expression } from "json-array-filter";
+import type { Row } from "./data.mts";
 
 type Run = (rows: Row[]) => Row[];
 type Test = (row: Row) => boolean;
@@ -44,7 +44,7 @@ const has = (x: string) => (v: unknown) => Array.isArray(v) && v.includes(x);
 const present = (v: unknown) => v != null;
 const absent = (v: unknown) => v == null;
 /** Remeda has no path matchers, so a part of the row is picked with a function. */
-const on = <V>(get: (row: Row) => V, test: (value: any) => boolean): Test => (row) => test(get(row));
+const on = <V,>(get: (row: Row) => V, test: (value: any) => boolean): Test => (row) => test(get(row));
 
 export const levels: Record<string, Level> = {
     "1": {

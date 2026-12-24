@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { Query } from "mingo";
 import siftModule from "sift";
-import { compile, filter, type Expression } from "../src/index.js";
+import { compile, filter, type Expression } from "json-array-filter";
 
 const sift = siftModule as unknown as (query: object) => (item: unknown) => boolean;
 
@@ -71,7 +71,10 @@ function makeRows(n: number): Person[] {
     const cities = ["Anytown", "Othertown", "Thirdtown"];
     const surnames = ["Doe", "Smith", "Jones", "Brown"];
     let seed = 1;
-    const random = (k: number) => (seed = (seed * 48271) % 2147483647) % k;
+    const random = (k: number) => {
+ seed = (seed * 48271) % 2147483647;
+ return seed % k;
+};
     return Array.from({ length: n }, (_, i) => ({
         id: i + 1,
         name: `N${i}`,

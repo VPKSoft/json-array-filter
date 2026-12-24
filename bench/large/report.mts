@@ -1,7 +1,7 @@
 // Writes results.md from the JSON files in the results folder.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { groups, levels, methods } from "./filters.js";
-import type { Result } from "./run.js";
+import { groups, levels, methods } from "./filters.mts";
+import type { Result } from "./run.mts";
 
 const ours = "json-array-filter";
 const folder = "bench/large/results";

@@ -206,7 +206,10 @@ export function filter<T>(items: readonly T[], expression: Expression<NoInfer<T>
     let test: Test | undefined;
     if (typeof expression === "object" && expression !== null) {
         test = cache.get(expression);
-        if (!test) cache.set(expression, (test = condition(expression, "expression")));
+        if (!test) {
+ test = condition(expression, "expression");
+ cache.set(expression, test);
+ }
     } else {
         test = condition(expression, "expression");
     }

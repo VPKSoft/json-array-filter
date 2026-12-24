@@ -1,6 +1,15 @@
-import assert from "node:assert/strict";
-import { test } from "node:test";
-import { compile, filter, FilterExpressionError, type Expression } from "../src/index.js";
+import { compile, filter, FilterExpressionError, type Expression } from "../src";
+
+/** Returns the FilterExpressionError that `run` throws. */
+const thrownBy = (run: () => unknown): FilterExpressionError => {
+    try {
+        run();
+    } catch (error) {
+        expect(error).toBeInstanceOf(FilterExpressionError);
+        return error as FilterExpressionError;
+    }
+    throw new Error("Expected a FilterExpressionError");
+};
 
 type Address = { street: string; city: string; code: number };
 type Person = { id: number; name: string; surname: string; address: Address };
@@ -22,80 +31,77 @@ test("the original example", () => {
         "or",
         { id: 1, address: { city: { eq: "Anytown" } } },
     ];
-    assert.deepEqual(filter(people, expression), [people[0], people[1]]);
-    assert.deepEqual(people.filter(compile(expression)), [people[0], people[1]]);
+    expect(filter(people, expression)).toStrictEqual([people[0], people[1]]);
+    expect(people.filter(compile(expression))).toStrictEqual([people[0], people[1]]);
 });
 
 test("operators", () => {
-    assert.deepEqual(ids({ id: { gt: 2 } }), [3]);
-    assert.deepEqual(ids({ id: { gte: 2 } }), [2, 3]);
-    assert.deepEqual(ids({ id: { lt: 2 } }), [1]);
-    assert.deepEqual(ids({ id: { lte: 2 } }), [1, 2]);
-    assert.deepEqual(ids({ id: { gt: 1, lt: 3 } }), [2]);
-    assert.deepEqual(ids({ id: { ne: 2 } }), [1, 3]);
-    assert.deepEqual(ids({ id: { in: [1, 3] } }), [1, 3]);
-    assert.deepEqual(ids({ name: { contains: "o" } }), [1, 3]);
-    assert.deepEqual(ids({ name: { startsWith: "J" } }), [1, 2]);
-    assert.deepEqual(ids({ address: { street: { endsWith: "Main St" } } }), [1, 3]);
-    assert.deepEqual(ids({ name: { gt: "Bob" } }), [1, 2]);
+    expect(ids({ id: { gt: 2 } })).toStrictEqual([3]);
+    expect(ids({ id: { gte: 2 } })).toStrictEqual([2, 3]);
+    expect(ids({ id: { lt: 2 } })).toStrictEqual([1]);
+    expect(ids({ id: { lte: 2 } })).toStrictEqual([1, 2]);
+    expect(ids({ id: { gt: 1, lt: 3 } })).toStrictEqual([2]);
+    expect(ids({ id: { ne: 2 } })).toStrictEqual([1, 3]);
+    expect(ids({ id: { in: [1, 3] } })).toStrictEqual([1, 3]);
+    expect(ids({ name: { contains: "o" } })).toStrictEqual([1, 3]);
+    expect(ids({ name: { startsWith: "J" } })).toStrictEqual([1, 2]);
+    expect(ids({ address: { street: { endsWith: "Main St" } } })).toStrictEqual([1, 3]);
+    expect(ids({ name: { gt: "Bob" } })).toStrictEqual([1, 2]);
 });
 
 test('"and" binds tighter than "or", and nesting groups', () => {
-    assert.deepEqual(ids([{ id: 1 }, "or", { id: 2 }, "and", { name: "Bob" }]), [1]);
-    assert.deepEqual(ids([[{ id: 1 }, "or", { id: 2 }], "and", { name: "Bob" }]), []);
-    assert.deepEqual(ids([{ id: 1 }, "or", { id: 2 }, "or", { id: 3 }]), [1, 2, 3]);
+    expect(ids([{ id: 1 }, "or", { id: 2 }, "and", { name: "Bob" }])).toStrictEqual([1]);
+    expect(ids([[{ id: 1 }, "or", { id: 2 }], "and", { name: "Bob" }])).toStrictEqual([]);
+    expect(ids([{ id: 1 }, "or", { id: 2 }, "or", { id: 3 }])).toStrictEqual([1, 2, 3]);
 });
 
 test("more than three fields", () => {
     const all = { id: 3, name: "Bob", surname: "Doe", address: { code: 50670 } };
-    assert.deepEqual(ids(all), [3]);
-    assert.deepEqual(ids({ ...all, address: { code: 1 } }), []);
+    expect(ids(all)).toStrictEqual([3]);
+    expect(ids({ ...all, address: { code: 1 } })).toStrictEqual([]);
 });
 
 test("an empty object matches everything", () => {
-    assert.deepEqual(ids({}), [1, 2, 3]);
+    expect(ids({})).toStrictEqual([1, 2, 3]);
 });
 
 test("missing and null values", () => {
     type Row = { n?: number | null; a?: { b: string } | null };
     const rows: Row[] = [{}, { n: null, a: null }, { n: 0, a: { b: "x" } }];
-    assert.deepEqual(filter(rows, { n: { gt: -1 } }), [rows[2]]);
-    assert.deepEqual(filter(rows, { a: { b: "x" } }), [rows[2]]);
-    assert.deepEqual(filter(rows, { a: { b: { ne: "x" } } }), [rows[0], rows[1]]);
-    assert.deepEqual(filter(rows, { n: null }), [rows[0], rows[1]]);
-    assert.deepEqual(filter(rows, { n: { ne: null } }), [rows[2]]);
-    assert.deepEqual(filter(rows, { n: { in: [null, 5] } }), [rows[0], rows[1]]);
+    expect(filter(rows, { n: { gt: -1 } })).toStrictEqual([rows[2]]);
+    expect(filter(rows, { a: { b: "x" } })).toStrictEqual([rows[2]]);
+    expect(filter(rows, { a: { b: { ne: "x" } } })).toStrictEqual([rows[0], rows[1]]);
+    expect(filter(rows, { n: null })).toStrictEqual([rows[0], rows[1]]);
+    expect(filter(rows, { n: { ne: null } })).toStrictEqual([rows[2]]);
+    expect(filter(rows, { n: { in: [null, 5] } })).toStrictEqual([rows[0], rows[1]]);
 });
 
 test("ordering does not coerce types", () => {
     const rows: any[] = [{ v: "10" }, { v: 10 }, { v: true }];
-    assert.deepEqual(filter(rows, { v: { gt: 0 } }), [rows[1]]);
+    expect(filter(rows, { v: { gt: 0 } })).toStrictEqual([rows[1]]);
 });
 
 test("arrays: plain items and array-valued fields", () => {
-    assert.deepEqual(filter([1, 5, 9], [{ lt: 2 }, "or", { gt: 8 }]), [1, 9]);
+    expect(filter([1, 5, 9], [{ lt: 2 }, "or", { gt: 8 }])).toStrictEqual([1, 9]);
     const rows = [{ tags: ["a", "b"] }, { tags: ["ab"] }];
-    assert.deepEqual(filter(rows, { tags: { contains: "a" } }), [rows[0]]);
+    expect(filter(rows, { tags: { contains: "a" } })).toStrictEqual([rows[0]]);
 });
 
 test("connector words and operator names as data", () => {
     const rows = [{ w: "and" }, { w: "or" }, { w: "x" }];
-    assert.deepEqual(filter(rows, { w: ["and", "or", "or"] }), [rows[0], rows[1]]);
+    expect(filter(rows, { w: ["and", "or", "or"] })).toStrictEqual([rows[0], rows[1]]);
     const named = [{ in: 5 }, { in: 6 }];
-    assert.deepEqual(filter(named, { in: { eq: 5 } }), [named[0]]);
+    expect(filter(named, { in: { eq: 5 } })).toStrictEqual([named[0]]);
 });
 
 test("expressions survive a JSON round trip", () => {
     const text = JSON.stringify([{ id: { gt: 2 } }, "or", { name: "John" }]);
-    assert.deepEqual(ids(JSON.parse(text)), [1, 3]);
+    expect(ids(JSON.parse(text))).toStrictEqual([1, 3]);
 });
 
 test("malformed expressions are rejected with a path", () => {
     const bad = (expression: unknown, path: string) =>
-        assert.throws(
-            () => compile<any>(expression as any),
-            (e) => e instanceof FilterExpressionError && e.path === path,
-        );
+        expect(thrownBy(() => compile<any>(expression as any))).toMatchObject({ name: "FilterExpressionError", path });
     bad([], "expression");
     bad([{ id: 1 }, "or"], "expression");
     bad([{ id: 1 }, { id: 2 }], "expression[1]");
@@ -126,10 +132,10 @@ test("deep paths of every length", () => {
     const wrap = (condition: object, depth: number) =>
         ["a", "b", "c", "d", "e"].slice(0, depth).reduceRight<object>((inner, key) => ({ [key]: inner }), condition) as Expression<Deep>;
     for (let depth = 0; depth <= 5; depth++) {
-        assert.deepEqual(filter([full, ...cut], wrap({ v: 1 }, depth)), [full]);
-        assert.deepEqual(filter([full, ...cut], wrap({ v: { gt: 1 } }, depth)), []);
-        assert.deepEqual(filter([full, ...cut], wrap({ v: null }, depth)), cut);
-        assert.equal(filter([full, ...cut], wrap({}, depth)).length, 8);
+        expect(filter([full, ...cut], wrap({ v: 1 }, depth))).toStrictEqual([full]);
+        expect(filter([full, ...cut], wrap({ v: { gt: 1 } }, depth))).toStrictEqual([]);
+        expect(filter([full, ...cut], wrap({ v: null }, depth))).toStrictEqual(cut);
+        expect(filter([full, ...cut], wrap({}, depth)).length).toBe(8);
     }
-    assert.throws(() => compile(wrap({ v: { gt: null } }, 5) as Expression<unknown>), { path: "expression.a.b.c.d.e.v.gt" });
+    expect(thrownBy(() => compile(wrap({ v: { gt: null } }, 5) as Expression<unknown>))).toMatchObject({ path: "expression.a.b.c.d.e.v.gt" });
 });

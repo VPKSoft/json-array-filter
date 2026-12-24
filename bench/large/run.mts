@@ -5,9 +5,9 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus, totalmem } from "node:os";
 import { fileURLToPath } from "node:url";
-import { makeRows, type Row } from "./data.js";
-import { writeReport } from "./report.js";
-import { groups, levels, methods } from "./filters.js";
+import { makeRows, type Row } from "./data.mts";
+import { writeReport } from "./report.mts";
+import { levels, methods } from "./filters.mts";
 
 const sizes = [10_000, 100_000, 1_000_000, 10_000_000];
 

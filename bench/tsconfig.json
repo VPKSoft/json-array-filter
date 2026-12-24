@@ -1,0 +1,10 @@
+{
+    /* Type checking for the benchmarks. Node.js runs them directly, and they import the built package by its name. */
+    "extends": "../tsconfig.json",
+    "compilerOptions": {
+        "allowImportingTsExtensions": true,
+        /* Check against the source, so that no build is needed first. */
+        "paths": { "json-array-filter": ["../src/index.ts"] }
+    },
+    "include": ["."]
+}
