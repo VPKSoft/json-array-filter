@@ -27,8 +27,8 @@ const expression: Expression<Person> = [
     { id: 1, address: { city: { eq: "Anytown" } } },
 ];
 
-filter(people, expression);          // compiles once, then reuses the predicate
-people.filter(compile(expression));  // or keep the predicate yourself
+filter(people, expression); // compiles once, then reuses the predicate
+people.filter(compile(expression)); // or keep the predicate yourself
 ```
 
 Annotate the constant with `Expression<Person>` (or add `as const`). Without that, TypeScript widens `"or"` to `string` and rejects it.
@@ -51,16 +51,16 @@ Conditions on objects inside an array field are not supported.
 
 The project setup comes from [npm-ts-template](https://github.com/VPKSoftOrg/npm-ts-template). Development uses Node.js 26 (see `.nvmrc`) and needs at least 22.18.
 
-| Command | What it does |
-| --- | --- |
-| `npm run build` | Builds CommonJS, ES module and type declaration files into `dist` with tsdown |
-| `npm test` | Runs the tests with Jest |
-| `npm run typecheck` | Type checks the source, the tests and the benchmarks |
-| `npm run lint`, `npm run lint-fix` | Checks, or fixes, linting and formatting with Biome |
-| `npm run check-exports` | Checks that the packed package resolves for CommonJS, ES module and bundler users |
-| `npm run verify` | Runs all of the checks above |
-| `npm run bench` | Compares this library with handwritten code, sift and mingo |
-| `npm run bench:large` | Compares it with lodash, es-toolkit, Underscore, Remeda, Ramda, jsonpath-plus, jmespath and sift on 10,000 to 10 million objects; see [the comparison](bench/large/README.md) |
+| Command                            | What it does                                                                                                                                                                  |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run build`                    | Builds CommonJS, ES module and type declaration files into `dist` with tsdown                                                                                                 |
+| `npm test`                         | Runs the tests with Jest                                                                                                                                                      |
+| `npm run typecheck`                | Type checks the source, the tests and the benchmarks                                                                                                                          |
+| `npm run lint`, `npm run lint-fix` | Checks, or fixes, linting and formatting with Biome                                                                                                                           |
+| `npm run check-exports`            | Checks that the packed package resolves for CommonJS, ES module and bundler users                                                                                             |
+| `npm run verify`                   | Runs all of the checks above                                                                                                                                                  |
+| `npm run bench`                    | Compares this library with handwritten code, sift and mingo                                                                                                                   |
+| `npm run bench:large`              | Compares it with lodash, es-toolkit, Underscore, Remeda, Ramda, jsonpath-plus, jmespath and sift on 10,000 to 10 million objects; see [the comparison](bench/large/README.md) |
 
 The benchmarks measure the built package. The other libraries are only used by them.
 

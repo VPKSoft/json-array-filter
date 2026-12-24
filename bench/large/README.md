@@ -13,16 +13,16 @@ Filters 10,000, 100,000, 1 million and 10 million objects at seven levels of dif
 
 The five general libraries with the most npm downloads that filter a plain array of objects, and the three most downloaded query libraries tested here. Weekly downloads for 16 to 22 December 2026:
 
-| Library | Version | Downloads |
-|---|---|---:|
-| lodash | 4.18.1 | 214.9 M |
-| es-toolkit (`es-toolkit/compat`, as the main entry has no `filter`) | 1.54.0 | 99.0 M |
-| underscore | 1.13.9 | 48.9 M |
-| remeda | 2.62.4 | 18.9 M |
-| ramda | 0.33.0 | 17.8 M |
-| jsonpath-plus | 11.3.0 | 18.8 M |
-| jmespath | 0.16.0 | 12.5 M |
-| sift | 17.1.4 | 9.1 M |
+| Library                                                             | Version | Downloads |
+| ------------------------------------------------------------------- | ------- | --------: |
+| lodash                                                              | 4.18.1  |   214.9 M |
+| es-toolkit (`es-toolkit/compat`, as the main entry has no `filter`) | 1.54.0  |    99.0 M |
+| underscore                                                          | 1.13.9  |    48.9 M |
+| remeda                                                              | 2.62.4  |    18.9 M |
+| ramda                                                               | 0.33.0  |    17.8 M |
+| jsonpath-plus                                                       | 11.3.0  |    18.8 M |
+| jmespath                                                            | 0.16.0  |    12.5 M |
+| sift                                                                | 17.1.4  |     9.1 M |
 
 Left out although they have more downloads than some of these: lodash-es (the same code as lodash), rxjs (streams), immutable (its own collections), effect (an application framework) and fuse.js (fuzzy search). Most npm downloads come from other packages' dependencies, so they do not show how many people chose a library.
 

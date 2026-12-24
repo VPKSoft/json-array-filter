@@ -1,17 +1,19 @@
 import * as compat from "es-toolkit/compat";
 import jmespath from "jmespath";
+import { type Expression, filter } from "json-array-filter";
 import { JSONPath } from "jsonpath-plus";
 import lodash from "lodash";
 import * as R from "ramda";
 import * as remeda from "remeda";
 import siftModule from "sift";
 import underscore from "underscore";
-import { filter, type Expression } from "json-array-filter";
 import type { Row } from "./data.mts";
 
 type Run = (rows: Row[]) => Row[];
 type Test = (row: Row) => boolean;
-const sift = siftModule as unknown as (query: object) => (item: unknown) => boolean;
+const sift = siftModule as unknown as (
+    query: object,
+) => (item: unknown) => boolean;
 
 /** The same filter written for every library. */
 export type Level = {
@@ -32,19 +34,28 @@ export type Level = {
 };
 
 // Checks that lodash, Ramda and Remeda have no function for, shared so that none gets a better version.
-const between = (low: number, high: number) => (v: unknown) => typeof v === "number" && v >= low && v < high;
+const between = (low: number, high: number) => (v: unknown) =>
+    typeof v === "number" && v >= low && v < high;
 const above = (x: number) => (v: unknown) => typeof v === "number" && v > x;
 const below = (x: number) => (v: unknown) => typeof v === "number" && v < x;
-const oneOf = (...list: unknown[]) => (v: unknown) => list.includes(v);
+const oneOf =
+    (...list: unknown[]) =>
+    (v: unknown) =>
+        list.includes(v);
 const is = (x: unknown) => (v: unknown) => v === x;
 const not = (x: unknown) => (v: unknown) => v !== x;
-const starts = (s: string) => (v: unknown) => typeof v === "string" && v.startsWith(s);
-const ends = (s: string) => (v: unknown) => typeof v === "string" && v.endsWith(s);
+const starts = (s: string) => (v: unknown) =>
+    typeof v === "string" && v.startsWith(s);
+const ends = (s: string) => (v: unknown) =>
+    typeof v === "string" && v.endsWith(s);
 const has = (x: string) => (v: unknown) => Array.isArray(v) && v.includes(x);
 const present = (v: unknown) => v != null;
 const absent = (v: unknown) => v == null;
 /** Remeda has no path matchers, so a part of the row is picked with a function. */
-const on = <V,>(get: (row: Row) => V, test: (value: any) => boolean): Test => (row) => test(get(row));
+const on =
+    <V,>(get: (row: Row) => V, test: (value: any) => boolean): Test =>
+    (row) =>
+        test(get(row));
 
 export const levels: Record<string, Level> = {
     "1": {
@@ -64,20 +75,37 @@ export const levels: Record<string, Level> = {
         title: "Boolean and a nested number range",
         conditions: 3,
         ours: { active: true, profile: { age: { gte: 30, lt: 40 } } },
-        callback: (r) => r.active === true && r.profile.age >= 30 && r.profile.age < 40,
+        callback: (r) =>
+            r.active === true && r.profile.age >= 30 && r.profile.age < 40,
         sift: { active: true, "profile.age": { $gte: 30, $lt: 40 } },
         jmespath: "[?active==`true` && profile.age>=`30` && profile.age<`40`]",
-        jsonpath: "$[?(@.active === true && @.profile.age >= 30 && @.profile.age < 40)]",
-        lodashStyle: (_) => _.overEvery([_.matches({ active: true }), _.flow(_.property("profile.age"), between(30, 40))]),
-        ramda: () => R.allPass([R.propEq(true, "active"), R.pathSatisfies(between(30, 40), ["profile", "age"])]) as Test,
-        remeda: () => remeda.allPass([remeda.hasSubObject({ active: true }) as Test, on((r) => r.profile.age, between(30, 40))]),
+        jsonpath:
+            "$[?(@.active === true && @.profile.age >= 30 && @.profile.age < 40)]",
+        lodashStyle: (_) =>
+            _.overEvery([
+                _.matches({ active: true }),
+                _.flow(_.property("profile.age"), between(30, 40)),
+            ]),
+        ramda: () =>
+            R.allPass([
+                R.propEq(true, "active"),
+                R.pathSatisfies(between(30, 40), ["profile", "age"]),
+            ]) as Test,
+        remeda: () =>
+            remeda.allPass([
+                remeda.hasSubObject({ active: true }) as Test,
+                on((r) => r.profile.age, between(30, 40)),
+            ]),
     },
     "3": {
         title: "List, text and fields up to three levels deep",
         conditions: 5,
         ours: {
             status: { in: ["active", "trial"] },
-            profile: { verified: true, address: { country: "FI", city: { startsWith: "H" } } },
+            profile: {
+                verified: true,
+                address: { country: "FI", city: { startsWith: "H" } },
+            },
             settings: { notifications: { email: true } },
         },
         callback: (r) =>
@@ -102,38 +130,66 @@ export const levels: Record<string, Level> = {
         lodashStyle: (_) =>
             _.overEvery([
                 _.conforms({ status: oneOf("active", "trial") } as any),
-                _.matches({ profile: { verified: true, address: { country: "FI" } }, settings: { notifications: { email: true } } }),
+                _.matches({
+                    profile: { verified: true, address: { country: "FI" } },
+                    settings: { notifications: { email: true } },
+                }),
                 _.flow(_.property("profile.address.city"), starts("H")),
             ]),
         ramda: () =>
             R.where({
                 status: oneOf("active", "trial"),
-                profile: R.where({ verified: R.equals(true), address: R.where({ country: R.equals("FI"), city: starts("H") }) }),
-                settings: R.where({ notifications: R.whereEq({ email: true }) }),
+                profile: R.where({
+                    verified: R.equals(true),
+                    address: R.where({
+                        country: R.equals("FI"),
+                        city: starts("H"),
+                    }),
+                }),
+                settings: R.where({
+                    notifications: R.whereEq({ email: true }),
+                }),
             }) as unknown as Test,
         remeda: () =>
             remeda.allPass([
                 on((r) => r.status, oneOf("active", "trial")),
                 on((r) => r.profile, remeda.hasSubObject({ verified: true })),
-                on((r) => r.profile.address, remeda.hasSubObject({ country: "FI" })),
+                on(
+                    (r) => r.profile.address,
+                    remeda.hasSubObject({ country: "FI" }),
+                ),
                 on((r) => r.profile.address.city, starts("H")),
-                on((r) => r.settings.notifications, remeda.hasSubObject({ email: true })),
+                on(
+                    (r) => r.settings.notifications,
+                    remeda.hasSubObject({ email: true }),
+                ),
             ]),
     },
     "4": {
         title: "Two alternatives with missing data, mixed types and an array",
         conditions: 5,
         ours: [
-            { company: { industry: "Software", size: { gt: 500 } }, tags: { contains: "vip" } },
+            {
+                company: { industry: "Software", size: { gt: 500 } },
+                tags: { contains: "vip" },
+            },
             "or",
             { score: { gt: 90 }, status: { ne: "closed" } },
         ],
         callback: (r) =>
-            (r.company?.industry === "Software" && r.company.size > 500 && r.tags.includes("vip")) ||
-            (typeof r.score === "number" && r.score > 90 && r.status !== "closed"),
+            (r.company?.industry === "Software" &&
+                r.company.size > 500 &&
+                r.tags.includes("vip")) ||
+            (typeof r.score === "number" &&
+                r.score > 90 &&
+                r.status !== "closed"),
         sift: {
             $or: [
-                { "company.industry": "Software", "company.size": { $gt: 500 }, tags: "vip" },
+                {
+                    "company.industry": "Software",
+                    "company.size": { $gt: 500 },
+                    tags: "vip",
+                },
                 { score: { $gt: 90 }, status: { $ne: "closed" } },
             ],
         },
@@ -167,7 +223,10 @@ export const levels: Record<string, Level> = {
                     on((r) => r.company?.size, above(500)),
                     on((r) => r.tags, has("vip")),
                 ]),
-                remeda.allPass([on((r) => r.score, above(90)), on((r) => r.status, not("closed"))]),
+                remeda.allPass([
+                    on((r) => r.score, above(90)),
+                    on((r) => r.status, not("closed")),
+                ]),
             ]),
     },
     "5": {
@@ -176,25 +235,48 @@ export const levels: Record<string, Level> = {
         ours: [
             {
                 status: { in: ["active", "trial"] },
-                profile: { age: { gte: 25, lt: 35 }, address: { country: { in: ["FI", "SE"] }, geo: { lat: { gt: 0 } } } },
+                profile: {
+                    age: { gte: 25, lt: 35 },
+                    address: {
+                        country: { in: ["FI", "SE"] },
+                        geo: { lat: { gt: 0 } },
+                    },
+                },
                 settings: { notifications: { frequency: { ne: "never" } } },
             },
             "or",
-            { company: { industry: { in: ["Finance", "Energy"] }, size: { gte: 1000 } }, tags: { contains: "partner" }, createdAt: { startsWith: "2024-" } },
+            {
+                company: {
+                    industry: { in: ["Finance", "Energy"] },
+                    size: { gte: 1000 },
+                },
+                tags: { contains: "partner" },
+                createdAt: { startsWith: "2024-" },
+            },
             "or",
-            { company: null, score: { lt: 10 }, profile: { email: { endsWith: "@example.org" } }, active: true },
+            {
+                company: null,
+                score: { lt: 10 },
+                profile: { email: { endsWith: "@example.org" } },
+                active: true,
+            },
             "or",
-            { name: { last: "Virtanen" }, settings: { theme: "dark", notifications: { sms: true } } },
+            {
+                name: { last: "Virtanen" },
+                settings: { theme: "dark", notifications: { sms: true } },
+            },
         ],
         callback: (r) =>
             ((r.status === "active" || r.status === "trial") &&
                 r.profile.age >= 25 &&
                 r.profile.age < 35 &&
-                (r.profile.address.country === "FI" || r.profile.address.country === "SE") &&
+                (r.profile.address.country === "FI" ||
+                    r.profile.address.country === "SE") &&
                 r.profile.address.geo.lat > 0 &&
                 r.settings.notifications.frequency !== "never") ||
             (r.company != null &&
-                (r.company.industry === "Finance" || r.company.industry === "Energy") &&
+                (r.company.industry === "Finance" ||
+                    r.company.industry === "Energy") &&
                 r.company.size >= 1000 &&
                 r.tags.includes("partner") &&
                 r.createdAt.startsWith("2024-")) ||
@@ -203,7 +285,9 @@ export const levels: Record<string, Level> = {
                 r.score < 10 &&
                 r.profile.email.endsWith("@example.org") &&
                 r.active === true) ||
-            (r.name.last === "Virtanen" && r.settings.theme === "dark" && r.settings.notifications.sms === true),
+            (r.name.last === "Virtanen" &&
+                r.settings.theme === "dark" &&
+                r.settings.notifications.sms === true),
         sift: {
             $or: [
                 {
@@ -213,9 +297,23 @@ export const levels: Record<string, Level> = {
                     "profile.address.geo.lat": { $gt: 0 },
                     "settings.notifications.frequency": { $ne: "never" },
                 },
-                { "company.industry": { $in: ["Finance", "Energy"] }, "company.size": { $gte: 1000 }, tags: "partner", createdAt: /^2024-/ },
-                { company: null, score: { $lt: 10 }, "profile.email": /@example\.org$/, active: true },
-                { "name.last": "Virtanen", "settings.theme": "dark", "settings.notifications.sms": true },
+                {
+                    "company.industry": { $in: ["Finance", "Energy"] },
+                    "company.size": { $gte: 1000 },
+                    tags: "partner",
+                    createdAt: /^2024-/,
+                },
+                {
+                    company: null,
+                    score: { $lt: 10 },
+                    "profile.email": /@example\.org$/,
+                    active: true,
+                },
+                {
+                    "name.last": "Virtanen",
+                    "settings.theme": "dark",
+                    "settings.notifications.sms": true,
+                },
             ],
         },
         jmespath:
@@ -239,14 +337,26 @@ export const levels: Record<string, Level> = {
                 _.overEvery([
                     _.conforms({ status: oneOf("active", "trial") } as any),
                     _.flow(_.property("profile.age"), between(25, 35)),
-                    _.flow(_.property("profile.address.country"), oneOf("FI", "SE")),
+                    _.flow(
+                        _.property("profile.address.country"),
+                        oneOf("FI", "SE"),
+                    ),
                     _.flow(_.property("profile.address.geo.lat"), above(0)),
-                    _.flow(_.property("settings.notifications.frequency"), not("never")),
+                    _.flow(
+                        _.property("settings.notifications.frequency"),
+                        not("never"),
+                    ),
                 ]),
                 _.overEvery([
-                    _.flow(_.property("company.industry"), oneOf("Finance", "Energy")),
+                    _.flow(
+                        _.property("company.industry"),
+                        oneOf("Finance", "Energy"),
+                    ),
                     _.flow(_.property("company.size"), between(1000, Infinity)),
-                    _.conforms({ tags: has("partner"), createdAt: starts("2024-") } as any),
+                    _.conforms({
+                        tags: has("partner"),
+                        createdAt: starts("2024-"),
+                    } as any),
                 ]),
                 _.overEvery([
                     _.flow(_.property("company"), absent),
@@ -254,7 +364,10 @@ export const levels: Record<string, Level> = {
                     _.flow(_.property("profile.email"), ends("@example.org")),
                     _.matches({ active: true }),
                 ]),
-                _.matches({ name: { last: "Virtanen" }, settings: { theme: "dark", notifications: { sms: true } } }),
+                _.matches({
+                    name: { last: "Virtanen" },
+                    settings: { theme: "dark", notifications: { sms: true } },
+                }),
             ]),
         ramda: () =>
             R.anyPass([
@@ -262,25 +375,40 @@ export const levels: Record<string, Level> = {
                     status: oneOf("active", "trial"),
                     profile: R.where({
                         age: between(25, 35),
-                        address: R.where({ country: oneOf("FI", "SE"), geo: R.where({ lat: above(0) }) }),
+                        address: R.where({
+                            country: oneOf("FI", "SE"),
+                            geo: R.where({ lat: above(0) }),
+                        }),
                     }),
-                    settings: R.where({ notifications: R.where({ frequency: not("never") }) }),
+                    settings: R.where({
+                        notifications: R.where({ frequency: not("never") }),
+                    }),
                 }),
                 R.allPass([
                     R.propSatisfies(present, "company"),
                     R.where({
-                        company: R.where({ industry: oneOf("Finance", "Energy"), size: between(1000, Infinity) }),
+                        company: R.where({
+                            industry: oneOf("Finance", "Energy"),
+                            size: between(1000, Infinity),
+                        }),
                         tags: has("partner"),
                         createdAt: starts("2024-"),
                     }),
                 ] as any),
                 R.allPass([
                     R.propSatisfies(absent, "company"),
-                    R.where({ score: below(10), profile: R.where({ email: ends("@example.org") }), active: R.equals(true) }),
+                    R.where({
+                        score: below(10),
+                        profile: R.where({ email: ends("@example.org") }),
+                        active: R.equals(true),
+                    }),
                 ] as any),
                 R.where({
                     name: R.whereEq({ last: "Virtanen" }),
-                    settings: R.where({ theme: R.equals("dark"), notifications: R.whereEq({ sms: true }) }),
+                    settings: R.where({
+                        theme: R.equals("dark"),
+                        notifications: R.whereEq({ sms: true }),
+                    }),
                 }),
             ] as any) as Test,
         remeda: () =>
@@ -305,9 +433,18 @@ export const levels: Record<string, Level> = {
                     remeda.hasSubObject({ active: true }) as Test,
                 ]),
                 remeda.allPass([
-                    on((r) => r.name, remeda.hasSubObject({ last: "Virtanen" })),
-                    on((r) => r.settings, remeda.hasSubObject({ theme: "dark" })),
-                    on((r) => r.settings.notifications, remeda.hasSubObject({ sms: true })),
+                    on(
+                        (r) => r.name,
+                        remeda.hasSubObject({ last: "Virtanen" }),
+                    ),
+                    on(
+                        (r) => r.settings,
+                        remeda.hasSubObject({ theme: "dark" }),
+                    ),
+                    on(
+                        (r) => r.settings.notifications,
+                        remeda.hasSubObject({ sms: true }),
+                    ),
                 ]),
             ]),
     },
@@ -320,8 +457,15 @@ export const levels: Record<string, Level> = {
         sift: { "profile.address.geo.lat": { $gt: 89.8 } },
         jmespath: "[?profile.address.geo.lat>`89.8`]",
         jsonpath: "$[?(@.profile.address.geo.lat > 89.8)]",
-        lodashStyle: (_) => _.flow(_.property("profile.address.geo.lat"), above(89.8)),
-        ramda: () => R.pathSatisfies(above(89.8), ["profile", "address", "geo", "lat"]) as Test,
+        lodashStyle: (_) =>
+            _.flow(_.property("profile.address.geo.lat"), above(89.8)),
+        ramda: () =>
+            R.pathSatisfies(above(89.8), [
+                "profile",
+                "address",
+                "geo",
+                "lat",
+            ]) as Test,
         remeda: () => on((r) => r.profile.address.geo.lat, above(89.8)),
     },
     "7": {
@@ -332,8 +476,15 @@ export const levels: Record<string, Level> = {
         sift: { "profile.address.geo.lat": { $gt: -89.8 } },
         jmespath: "[?profile.address.geo.lat>`-89.8`]",
         jsonpath: "$[?(@.profile.address.geo.lat > -89.8)]",
-        lodashStyle: (_) => _.flow(_.property("profile.address.geo.lat"), above(-89.8)),
-        ramda: () => R.pathSatisfies(above(-89.8), ["profile", "address", "geo", "lat"]) as Test,
+        lodashStyle: (_) =>
+            _.flow(_.property("profile.address.geo.lat"), above(-89.8)),
+        ramda: () =>
+            R.pathSatisfies(above(-89.8), [
+                "profile",
+                "address",
+                "geo",
+                "lat",
+            ]) as Test,
         remeda: () => on((r) => r.profile.address.geo.lat, above(-89.8)),
     },
 };
@@ -345,16 +496,40 @@ export const groups = {
     query: "Libraries where the filter is data or a query string",
 } as const;
 
-export type Method = { group: keyof typeof groups; prepare: (level: Level) => Run | undefined };
+export type Method = {
+    group: keyof typeof groups;
+    prepare: (level: Level) => Run | undefined;
+};
 
 export const methods: Record<string, Method> = {
-    "Array.prototype.filter": { group: "base", prepare: (l) => (rows) => rows.filter(l.callback) },
-    "json-array-filter": { group: "query", prepare: (l) => (rows) => filter(rows, l.ours) },
-    "lodash, callback": { group: "callback", prepare: (l) => (rows) => lodash.filter(rows, l.callback) },
-    "es-toolkit, callback": { group: "callback", prepare: (l) => (rows) => compat.filter(rows, l.callback) as Row[] },
-    "underscore, callback": { group: "callback", prepare: (l) => (rows) => underscore.filter(rows, l.callback) },
-    "remeda, callback": { group: "callback", prepare: (l) => (rows) => remeda.filter(rows, l.callback) },
-    "ramda, callback": { group: "callback", prepare: (l) => (rows) => R.filter(l.callback, rows) },
+    "Array.prototype.filter": {
+        group: "base",
+        prepare: (l) => (rows) => rows.filter(l.callback),
+    },
+    "json-array-filter": {
+        group: "query",
+        prepare: (l) => (rows) => filter(rows, l.ours),
+    },
+    "lodash, callback": {
+        group: "callback",
+        prepare: (l) => (rows) => lodash.filter(rows, l.callback),
+    },
+    "es-toolkit, callback": {
+        group: "callback",
+        prepare: (l) => (rows) => compat.filter(rows, l.callback) as Row[],
+    },
+    "underscore, callback": {
+        group: "callback",
+        prepare: (l) => (rows) => underscore.filter(rows, l.callback),
+    },
+    "remeda, callback": {
+        group: "callback",
+        prepare: (l) => (rows) => remeda.filter(rows, l.callback),
+    },
+    "ramda, callback": {
+        group: "callback",
+        prepare: (l) => (rows) => R.filter(l.callback, rows),
+    },
     "lodash, matchers": {
         group: "blocks",
         prepare: (l) => {
@@ -371,7 +546,9 @@ export const methods: Record<string, Method> = {
     },
     "underscore, matchers": {
         group: "blocks",
-        prepare: (l) => l.underscore && ((rows) => underscore.filter(rows, l.underscore as any)),
+        prepare: (l) =>
+            l.underscore &&
+            ((rows) => underscore.filter(rows, l.underscore as any)),
     },
     "remeda, matchers": {
         group: "blocks",
@@ -389,9 +566,17 @@ export const methods: Record<string, Method> = {
     },
     "jsonpath-plus": {
         group: "query",
-        prepare: (l) => (rows) => JSONPath({ path: l.jsonpath, json: rows as any, wrap: true }) as Row[],
+        prepare: (l) => (rows) =>
+            JSONPath({
+                path: l.jsonpath,
+                json: rows as any,
+                wrap: true,
+            }) as Row[],
     },
-    jmespath: { group: "query", prepare: (l) => (rows) => jmespath.search(rows, l.jmespath) as Row[] },
+    jmespath: {
+        group: "query",
+        prepare: (l) => (rows) => jmespath.search(rows, l.jmespath) as Row[],
+    },
     sift: {
         group: "query",
         prepare: (l) => {

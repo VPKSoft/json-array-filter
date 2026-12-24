@@ -49,11 +49,7 @@
     },
     "overrides": [
         {
-            "includes": [
-                "*.config.ts",
-                "*.config.mts",
-                "*.config.js"
-            ],
+            "includes": ["*.config.ts", "*.config.mts", "*.config.js"],
             "linter": {
                 "rules": {
                     "style": {
@@ -63,10 +59,7 @@
             }
         },
         {
-            "includes": [
-                "**/*.yml",
-                "**/*.yaml"
-            ],
+            "includes": ["**/*.yml", "**/*.yaml"],
             "formatter": {
                 "indentWidth": 2
             }

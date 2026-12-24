@@ -1,4 +1,9 @@
-import { compile, filter, FilterExpressionError, type Expression } from "../src";
+import {
+    compile,
+    type Expression,
+    FilterExpressionError,
+    filter,
+} from "../src";
 
 /** Returns the FilterExpressionError that `run` throws. */
 const thrownBy = (run: () => unknown): FilterExpressionError => {
@@ -15,11 +20,27 @@ type Address = { street: string; city: string; code: number };
 type Person = { id: number; name: string; surname: string; address: Address };
 
 const people: Person[] = [
-    { id: 1, name: "John", surname: "Smith", address: { street: "123 Main St", city: "Anytown", code: 50100 } },
-    { id: 2, name: "Jane", surname: "Doe", address: { street: "456 Elm St", city: "Othertown", code: 50100 } },
-    { id: 3, name: "Bob", surname: "Doe", address: { street: "123 Main St", city: "Anytown", code: 50670 } },
+    {
+        id: 1,
+        name: "John",
+        surname: "Smith",
+        address: { street: "123 Main St", city: "Anytown", code: 50100 },
+    },
+    {
+        id: 2,
+        name: "Jane",
+        surname: "Doe",
+        address: { street: "456 Elm St", city: "Othertown", code: 50100 },
+    },
+    {
+        id: 3,
+        name: "Bob",
+        surname: "Doe",
+        address: { street: "123 Main St", city: "Anytown", code: 50670 },
+    },
 ];
-const ids = (expression: Expression<Person>) => filter(people, expression).map((p) => p.id);
+const ids = (expression: Expression<Person>) =>
+    filter(people, expression).map((p) => p.id);
 
 test("the original example", () => {
     const expression: Expression<Person> = [
@@ -32,7 +53,10 @@ test("the original example", () => {
         { id: 1, address: { city: { eq: "Anytown" } } },
     ];
     expect(filter(people, expression)).toStrictEqual([people[0], people[1]]);
-    expect(people.filter(compile(expression))).toStrictEqual([people[0], people[1]]);
+    expect(people.filter(compile(expression))).toStrictEqual([
+        people[0],
+        people[1],
+    ]);
 });
 
 test("operators", () => {
@@ -45,18 +69,31 @@ test("operators", () => {
     expect(ids({ id: { in: [1, 3] } })).toStrictEqual([1, 3]);
     expect(ids({ name: { contains: "o" } })).toStrictEqual([1, 3]);
     expect(ids({ name: { startsWith: "J" } })).toStrictEqual([1, 2]);
-    expect(ids({ address: { street: { endsWith: "Main St" } } })).toStrictEqual([1, 3]);
+    expect(ids({ address: { street: { endsWith: "Main St" } } })).toStrictEqual(
+        [1, 3],
+    );
     expect(ids({ name: { gt: "Bob" } })).toStrictEqual([1, 2]);
 });
 
 test('"and" binds tighter than "or", and nesting groups', () => {
-    expect(ids([{ id: 1 }, "or", { id: 2 }, "and", { name: "Bob" }])).toStrictEqual([1]);
-    expect(ids([[{ id: 1 }, "or", { id: 2 }], "and", { name: "Bob" }])).toStrictEqual([]);
-    expect(ids([{ id: 1 }, "or", { id: 2 }, "or", { id: 3 }])).toStrictEqual([1, 2, 3]);
+    expect(
+        ids([{ id: 1 }, "or", { id: 2 }, "and", { name: "Bob" }]),
+    ).toStrictEqual([1]);
+    expect(
+        ids([[{ id: 1 }, "or", { id: 2 }], "and", { name: "Bob" }]),
+    ).toStrictEqual([]);
+    expect(ids([{ id: 1 }, "or", { id: 2 }, "or", { id: 3 }])).toStrictEqual([
+        1, 2, 3,
+    ]);
 });
 
 test("more than three fields", () => {
-    const all = { id: 3, name: "Bob", surname: "Doe", address: { code: 50670 } };
+    const all = {
+        id: 3,
+        name: "Bob",
+        surname: "Doe",
+        address: { code: 50670 },
+    };
     expect(ids(all)).toStrictEqual([3]);
     expect(ids({ ...all, address: { code: 1 } })).toStrictEqual([]);
 });
@@ -70,10 +107,16 @@ test("missing and null values", () => {
     const rows: Row[] = [{}, { n: null, a: null }, { n: 0, a: { b: "x" } }];
     expect(filter(rows, { n: { gt: -1 } })).toStrictEqual([rows[2]]);
     expect(filter(rows, { a: { b: "x" } })).toStrictEqual([rows[2]]);
-    expect(filter(rows, { a: { b: { ne: "x" } } })).toStrictEqual([rows[0], rows[1]]);
+    expect(filter(rows, { a: { b: { ne: "x" } } })).toStrictEqual([
+        rows[0],
+        rows[1],
+    ]);
     expect(filter(rows, { n: null })).toStrictEqual([rows[0], rows[1]]);
     expect(filter(rows, { n: { ne: null } })).toStrictEqual([rows[2]]);
-    expect(filter(rows, { n: { in: [null, 5] } })).toStrictEqual([rows[0], rows[1]]);
+    expect(filter(rows, { n: { in: [null, 5] } })).toStrictEqual([
+        rows[0],
+        rows[1],
+    ]);
 });
 
 test("ordering does not coerce types", () => {
@@ -82,14 +125,19 @@ test("ordering does not coerce types", () => {
 });
 
 test("arrays: plain items and array-valued fields", () => {
-    expect(filter([1, 5, 9], [{ lt: 2 }, "or", { gt: 8 }])).toStrictEqual([1, 9]);
+    expect(filter([1, 5, 9], [{ lt: 2 }, "or", { gt: 8 }])).toStrictEqual([
+        1, 9,
+    ]);
     const rows = [{ tags: ["a", "b"] }, { tags: ["ab"] }];
     expect(filter(rows, { tags: { contains: "a" } })).toStrictEqual([rows[0]]);
 });
 
 test("connector words and operator names as data", () => {
     const rows = [{ w: "and" }, { w: "or" }, { w: "x" }];
-    expect(filter(rows, { w: ["and", "or", "or"] })).toStrictEqual([rows[0], rows[1]]);
+    expect(filter(rows, { w: ["and", "or", "or"] })).toStrictEqual([
+        rows[0],
+        rows[1],
+    ]);
     const named = [{ in: 5 }, { in: 6 }];
     expect(filter(named, { in: { eq: 5 } })).toStrictEqual([named[0]]);
 });
@@ -101,7 +149,10 @@ test("expressions survive a JSON round trip", () => {
 
 test("malformed expressions are rejected with a path", () => {
     const bad = (expression: unknown, path: string) =>
-        expect(thrownBy(() => compile<any>(expression as any))).toMatchObject({ name: "FilterExpressionError", path });
+        expect(thrownBy(() => compile<any>(expression as any))).toMatchObject({
+            name: "FilterExpressionError",
+            path,
+        });
     bad([], "expression");
     bad([{ id: 1 }, "or"], "expression");
     bad([{ id: 1 }, { id: 2 }], "expression[1]");
@@ -126,16 +177,54 @@ test("the types catch mistakes", () => {
 });
 
 test("deep paths of every length", () => {
-    type Deep = { v?: number; a?: { v?: number; b?: { v?: number; c?: { v?: number; d?: { v?: number; e?: { v?: number } | null } } } } | null };
-    const full: Deep = { v: 1, a: { v: 1, b: { v: 1, c: { v: 1, d: { v: 1, e: { v: 1 } } } } } };
-    const cut: Deep[] = [{}, { a: null }, { a: {} }, { a: { b: {} } }, { a: { b: { c: {} } } }, { a: { b: { c: { d: {} } } } }, { a: { b: { c: { d: { e: null } } } } }];
+    type Deep = {
+        v?: number;
+        a?: {
+            v?: number;
+            b?: {
+                v?: number;
+                c?: {
+                    v?: number;
+                    d?: { v?: number; e?: { v?: number } | null };
+                };
+            };
+        } | null;
+    };
+    const full: Deep = {
+        v: 1,
+        a: { v: 1, b: { v: 1, c: { v: 1, d: { v: 1, e: { v: 1 } } } } },
+    };
+    const cut: Deep[] = [
+        {},
+        { a: null },
+        { a: {} },
+        { a: { b: {} } },
+        { a: { b: { c: {} } } },
+        { a: { b: { c: { d: {} } } } },
+        { a: { b: { c: { d: { e: null } } } } },
+    ];
     const wrap = (condition: object, depth: number) =>
-        ["a", "b", "c", "d", "e"].slice(0, depth).reduceRight<object>((inner, key) => ({ [key]: inner }), condition) as Expression<Deep>;
+        ["a", "b", "c", "d", "e"]
+            .slice(0, depth)
+            .reduceRight<object>(
+                (inner, key) => ({ [key]: inner }),
+                condition,
+            ) as Expression<Deep>;
     for (let depth = 0; depth <= 5; depth++) {
-        expect(filter([full, ...cut], wrap({ v: 1 }, depth))).toStrictEqual([full]);
-        expect(filter([full, ...cut], wrap({ v: { gt: 1 } }, depth))).toStrictEqual([]);
-        expect(filter([full, ...cut], wrap({ v: null }, depth))).toStrictEqual(cut);
+        expect(filter([full, ...cut], wrap({ v: 1 }, depth))).toStrictEqual([
+            full,
+        ]);
+        expect(
+            filter([full, ...cut], wrap({ v: { gt: 1 } }, depth)),
+        ).toStrictEqual([]);
+        expect(filter([full, ...cut], wrap({ v: null }, depth))).toStrictEqual(
+            cut,
+        );
         expect(filter([full, ...cut], wrap({}, depth)).length).toBe(8);
     }
-    expect(thrownBy(() => compile(wrap({ v: { gt: null } }, 5) as Expression<unknown>))).toMatchObject({ path: "expression.a.b.c.d.e.v.gt" });
+    expect(
+        thrownBy(() =>
+            compile(wrap({ v: { gt: null } }, 5) as Expression<unknown>),
+        ),
+    ).toMatchObject({ path: "expression.a.b.c.d.e.v.gt" });
 });

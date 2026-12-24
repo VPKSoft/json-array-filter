@@ -6,16 +6,30 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus, totalmem } from "node:os";
 import { fileURLToPath } from "node:url";
 import { makeRows, type Row } from "./data.mts";
-import { writeReport } from "./report.mts";
 import { levels, methods } from "./filters.mts";
+import { writeReport } from "./report.mts";
 
 const sizes = [10_000, 100_000, 1_000_000, 10_000_000];
 
-export type Result = { method: string; level: string; ms: number; min: number; max: number; runs: number; matches: number; checksum: number };
+export type Result = {
+    method: string;
+    level: string;
+    ms: number;
+    min: number;
+    max: number;
+    runs: number;
+    matches: number;
+    checksum: number;
+};
 
-const checksum = (rows: Row[]) => rows.reduce((sum, r, i) => (sum * 31 + r.id + i) % 2147483647, 7);
+const checksum = (rows: Row[]) =>
+    rows.reduce((sum, r, i) => (sum * 31 + r.id + i) % 2147483647, 7);
 
-async function measure(method: string, level: string, count: number): Promise<Omit<Result, "method" | "level">> {
+async function measure(
+    method: string,
+    level: string,
+    count: number,
+): Promise<Omit<Result, "method" | "level">> {
     const run = methods[method]!.prepare(levels[level]!)!;
     const rows = await makeRows(count);
     // Warm up on a small part, so that slow methods are optimized too without taking minutes.
@@ -31,12 +45,18 @@ async function measure(method: string, level: string, count: number): Promise<Om
             run(rows);
             rounds++;
         }
-        repeats = Math.max(1, Math.ceil((20 * rounds) / (performance.now() - begin)));
+        repeats = Math.max(
+            1,
+            Math.ceil((20 * rounds) / (performance.now() - begin)),
+        );
     }
     const times: number[] = [];
     let found: Row[] = [];
     const begin = performance.now();
-    while (times.length < 3 || (times.length < 9 && performance.now() - begin < 10_000)) {
+    while (
+        times.length < 3 ||
+        (times.length < 9 && performance.now() - begin < 10_000)
+    ) {
         found = [];
         const start = performance.now();
         for (let i = 0; i < repeats; i++) found = run(rows);
@@ -55,14 +75,20 @@ async function measure(method: string, level: string, count: number): Promise<Om
 
 const [first, second, third] = process.argv.slice(2);
 if (first === "--one") {
-    console.log(JSON.stringify(await measure(second!, third!, Number(process.argv[5]))));
+    console.log(
+        JSON.stringify(await measure(second!, third!, Number(process.argv[5]))),
+    );
 } else {
     const chosen = !first || first === "all" ? sizes : [Number(first)];
     for (const count of chosen) runAll(count, second ?? "", third);
     writeReport();
 }
 
-function runAll(count: number, methodPart: string, onlyLevel: string | undefined): void {
+function runAll(
+    count: number,
+    methodPart: string,
+    onlyLevel: string | undefined,
+): void {
     console.log(`${count} rows`);
     const file = `bench/large/results/${count}.json`;
     const fresh: Result[] = [];
@@ -70,18 +96,35 @@ function runAll(count: number, methodPart: string, onlyLevel: string | undefined
     for (const level of Object.keys(levels)) {
         if (onlyLevel && level !== onlyLevel) continue;
         for (const method of Object.keys(methods)) {
-            if (!method.includes(methodPart) || !methods[method]!.prepare(levels[level]!)) continue;
+            if (
+                !method.includes(methodPart) ||
+                !methods[method]!.prepare(levels[level]!)
+            )
+                continue;
             const child = spawnSync(
                 process.execPath,
-                ["--max-old-space-size=26000", fileURLToPath(import.meta.url), "--one", method, level, String(count)],
+                [
+                    "--max-old-space-size=26000",
+                    fileURLToPath(import.meta.url),
+                    "--one",
+                    method,
+                    level,
+                    String(count),
+                ],
                 { encoding: "utf8", maxBuffer: 1e8 },
             );
             if (child.status !== 0) {
-                console.log(`FAILED ${method}, level ${level}: ${child.stderr.trim().slice(0, 600)}`);
+                console.log(
+                    `FAILED ${method}, level ${level}: ${child.stderr.trim().slice(0, 600)}`,
+                );
                 process.exitCode = 1;
                 continue;
             }
-            const result: Result = { method, level, ...JSON.parse(child.stdout) };
+            const result: Result = {
+                method,
+                level,
+                ...JSON.parse(child.stdout),
+            };
             fresh.push(result);
             console.log(
                 `level ${level}  ${method.padEnd(24)}${result.ms.toFixed(3).padStart(10)} ms  ` +
@@ -89,20 +132,55 @@ function runAll(count: number, methodPart: string, onlyLevel: string | undefined
             );
         }
     }
-    const old: Result[] = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")).results : [];
-    const all = [...fresh, ...old.filter((o) => !fresh.some((f) => f.method === o.method && f.level === o.level))];
+    const old: Result[] = existsSync(file)
+        ? JSON.parse(readFileSync(file, "utf8")).results
+        : [];
+    const all = [
+        ...fresh,
+        ...old.filter(
+            (o) =>
+                !fresh.some(
+                    (f) => f.method === o.method && f.level === o.level,
+                ),
+        ),
+    ];
     const names = Object.keys(methods);
-    all.sort((a, b) => Number(a.level) - Number(b.level) || names.indexOf(a.method) - names.indexOf(b.method));
+    all.sort(
+        (a, b) =>
+            Number(a.level) - Number(b.level) ||
+            names.indexOf(a.method) - names.indexOf(b.method),
+    );
     let same = true;
     for (const r of all) {
         const reference = all.find((x) => x.level === r.level)!;
-        if (r.matches === reference.matches && r.checksum === reference.checksum) continue;
+        if (
+            r.matches === reference.matches &&
+            r.checksum === reference.checksum
+        )
+            continue;
         console.log(`DIFFERENT MATCHES: ${r.method}, level ${r.level}`);
         process.exitCode = 1;
         same = false;
     }
-    if (same) console.log("All methods returned the same rows in the same order.");
-    const machine = { cpu: cpus()[0]!.model.trim(), memoryGB: Math.round(totalmem() / 2 ** 30), node: process.version };
+    if (same)
+        console.log("All methods returned the same rows in the same order.");
+    const machine = {
+        cpu: cpus()[0]!.model.trim(),
+        memoryGB: Math.round(totalmem() / 2 ** 30),
+        node: process.version,
+    };
     mkdirSync("bench/large/results", { recursive: true });
-    writeFileSync(file, JSON.stringify({ date: new Date().toISOString().slice(0, 10), rows: count, machine, results: all }, null, 2) + "\n");
+    writeFileSync(
+        file,
+        JSON.stringify(
+            {
+                date: new Date().toISOString().slice(0, 10),
+                rows: count,
+                machine,
+                results: all,
+            },
+            null,
+            2,
+        ) + "\n",
+    );
 }

@@ -1,6 +1,14 @@
 import type { Expression, Predicate, Primitive } from "./types.js";
 
-export type { Chain, Connector, Expression, Fields, Operators, Predicate, Primitive } from "./types.js";
+export type {
+    Chain,
+    Connector,
+    Expression,
+    Fields,
+    Operators,
+    Predicate,
+    Primitive,
+} from "./types.js";
 
 /** Thrown when an expression is malformed. `path` points at the offending part. */
 export class FilterExpressionError extends Error {
@@ -16,17 +24,25 @@ export class FilterExpressionError extends Error {
 type Test = (value: any) => boolean;
 
 const isPrimitive = (x: unknown): x is Primitive =>
-    x === null || typeof x === "string" || typeof x === "number" || typeof x === "boolean";
+    x === null ||
+    typeof x === "string" ||
+    typeof x === "number" ||
+    typeof x === "boolean";
 
 // JSON has no undefined, so a missing property is treated as null.
-const eq = (x: Primitive): Test => (x === null ? (v) => v == null : (v) => v === x);
-const ne = (x: Primitive): Test => (x === null ? (v) => v != null : (v) => v !== x);
+const eq = (x: Primitive): Test =>
+    x === null ? (v) => v == null : (v) => v === x;
+const ne = (x: Primitive): Test =>
+    x === null ? (v) => v != null : (v) => v !== x;
 
 // Ordering only matches values of the operand's own type. Without the check,
 // JavaScript coercion would make null > -1 and "10" > 9 true.
 function ordering(op: string, x: unknown, path: string): Test {
     if (typeof x !== "number" && typeof x !== "string") {
-        throw new FilterExpressionError(`"${op}" needs a number or a string`, path);
+        throw new FilterExpressionError(
+            `"${op}" needs a number or a string`,
+            path,
+        );
     }
     const type = typeof x;
     switch (op) {
@@ -42,13 +58,22 @@ function ordering(op: string, x: unknown, path: string): Test {
 }
 
 function text(op: string, x: unknown, path: string): string {
-    if (typeof x !== "string") throw new FilterExpressionError(`"${op}" needs a string`, path);
+    if (typeof x !== "string")
+        throw new FilterExpressionError(`"${op}" needs a string`, path);
     return x;
 }
 
-function equality(op: string, make: (x: Primitive) => Test, x: unknown, path: string): Test {
+function equality(
+    op: string,
+    make: (x: Primitive) => Test,
+    x: unknown,
+    path: string,
+): Test {
     if (!isPrimitive(x)) {
-        throw new FilterExpressionError(`"${op}" needs a string, number, boolean or null`, path);
+        throw new FilterExpressionError(
+            `"${op}" needs a string, number, boolean or null`,
+            path,
+        );
     }
     return make(x);
 }
@@ -64,7 +89,10 @@ const operators = new Map<string, (operand: unknown, path: string) => Test>([
         "in",
         (x, path) => {
             if (!Array.isArray(x) || !x.every(isPrimitive)) {
-                throw new FilterExpressionError('"in" needs an array of plain values', path);
+                throw new FilterExpressionError(
+                    '"in" needs an array of plain values',
+                    path,
+                );
             }
             const set = new Set<unknown>(x);
             if (set.has(null)) set.add(undefined);
@@ -74,8 +102,15 @@ const operators = new Map<string, (operand: unknown, path: string) => Test>([
     [
         "contains",
         (x, path) => {
-            if (!isPrimitive(x)) throw new FilterExpressionError('"contains" needs a plain value', path);
-            return (v) => (typeof v === "string" ? typeof x === "string" && v.includes(x) : Array.isArray(v) && v.includes(x));
+            if (!isPrimitive(x))
+                throw new FilterExpressionError(
+                    '"contains" needs a plain value',
+                    path,
+                );
+            return (v) =>
+                typeof v === "string"
+                    ? typeof x === "string" && v.includes(x)
+                    : Array.isArray(v) && v.includes(x);
         },
     ],
     [
@@ -120,7 +155,11 @@ function any(tests: Test[]): Test {
 
 // Splits [a, "and", b, "or", c] into or-groups of and-ed conditions.
 function chain(parts: readonly unknown[], path: string): Test {
-    if (parts.length === 0) throw new FilterExpressionError("An empty array is not a condition", path);
+    if (parts.length === 0)
+        throw new FilterExpressionError(
+            "An empty array is not a condition",
+            path,
+        );
     const groups: Test[][] = [[]];
     parts.forEach((part, i) => {
         const at = `${path}[${i}]`;
@@ -129,11 +168,17 @@ function chain(parts: readonly unknown[], path: string): Test {
         } else if (part === "or") {
             groups.push([]);
         } else if (part !== "and") {
-            throw new FilterExpressionError('Expected "and" or "or" between conditions', at);
+            throw new FilterExpressionError(
+                'Expected "and" or "or" between conditions',
+                at,
+            );
         }
     });
     if (parts.length % 2 === 0) {
-        throw new FilterExpressionError("Expected a condition after the last connector", path);
+        throw new FilterExpressionError(
+            "Expected a condition after the last connector",
+            path,
+        );
     }
     return any(groups.map(all));
 }
@@ -159,22 +204,34 @@ function field(path: readonly string[], test: Test): Test {
 }
 
 /** `keys` are the fields above this expression that have not been read yet. */
-function condition(expression: unknown, path: string, keys: readonly string[] = []): Test {
+function condition(
+    expression: unknown,
+    path: string,
+    keys: readonly string[] = [],
+): Test {
     const read = (test: Test) => (keys.length ? field(keys, test) : test);
     if (isPrimitive(expression)) return read(eq(expression));
     if (Array.isArray(expression)) return read(chain(expression, path));
     if (typeof expression !== "object") {
-        throw new FilterExpressionError(`Unexpected ${typeof expression}`, path);
+        throw new FilterExpressionError(
+            `Unexpected ${typeof expression}`,
+            path,
+        );
     }
 
-    const entries = Object.entries(expression as object).filter(([, operand]) => operand !== undefined);
+    const entries = Object.entries(expression as object).filter(
+        ([, operand]) => operand !== undefined,
+    );
     // A nested object is never an operand, so a data field that happens to be
     // called "in" or "contains" can still be reached: { in: { eq: 5 } }.
     const isOperator = ([key, operand]: [string, unknown]) =>
         operators.has(key) && (isPrimitive(operand) || Array.isArray(operand));
     const operatorCount = entries.filter(isOperator).length;
     if (operatorCount > 0 && operatorCount < entries.length) {
-        throw new FilterExpressionError("Operators and field names cannot be mixed in one object", path);
+        throw new FilterExpressionError(
+            "Operators and field names cannot be mixed in one object",
+            path,
+        );
     }
     // A lone nested field extends the path. Several fields share the part read so far.
     if (operatorCount === 0 && entries.length === 1) {
@@ -185,7 +242,9 @@ function condition(expression: unknown, path: string, keys: readonly string[] = 
         all(
             entries.map(([key, operand]) => {
                 const at = `${path}.${key}`;
-                return operatorCount > 0 ? operators.get(key)!(operand, at) : condition(operand, at, [key]);
+                return operatorCount > 0
+                    ? operators.get(key)!(operand, at)
+                    : condition(operand, at, [key]);
             }),
         ),
     );
@@ -202,14 +261,17 @@ const cache = new WeakMap<object, Test>();
  * Filters `items`. The compiled predicate is memoized by the identity of the
  * expression object, so treat an expression as immutable once it has been used.
  */
-export function filter<T>(items: readonly T[], expression: Expression<NoInfer<T>>): T[] {
+export function filter<T>(
+    items: readonly T[],
+    expression: Expression<NoInfer<T>>,
+): T[] {
     let test: Test | undefined;
     if (typeof expression === "object" && expression !== null) {
         test = cache.get(expression);
         if (!test) {
- test = condition(expression, "expression");
- cache.set(expression, test);
- }
+            test = condition(expression, "expression");
+            cache.set(expression, test);
+        }
     } else {
         test = condition(expression, "expression");
     }
