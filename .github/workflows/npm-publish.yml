@@ -1,6 +1,6 @@
 # Checks, builds and tests the package, then publishes it to npm when a GitHub release is published.
-# The release tag must match the version in package.json. Starting the workflow by hand only runs the
-# checks and never publishes.
+# The release tag must be "v" and the version in package.json, and CHANGELOG.md must list that version.
+# Starting the workflow by hand only runs the checks and never publishes.
 # Publishing uses npm trusted publishing (OIDC), so no npm token is stored. The README tells how to set
 # it up. See https://docs.npmjs.com/trusted-publishers
 
@@ -34,14 +34,18 @@ jobs:
           node-version-file: ".nvmrc"
           package-manager-cache: false
 
-      - name: Check that the release tag matches the version
+      - name: Check the release tag and the changelog
         if: github.event_name == 'release'
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           version=$(node -p "require('./package.json').version")
-          if [ "${RELEASE_TAG#v}" != "$version" ]; then
-            echo "::error file=package.json::Release tag '$RELEASE_TAG' does not match the package.json version '$version'."
+          if [ "$RELEASE_TAG" != "v$version" ]; then
+            echo "::error file=package.json::Release tag '$RELEASE_TAG' must be 'v$version', from the version in package.json."
+            exit 1
+          fi
+          if ! awk -v version="$version" '$1 == "##" && $2 == version { found = 1 } END { exit !found }' CHANGELOG.md; then
+            echo "::error file=CHANGELOG.md::CHANGELOG.md has no heading for version '$version'."
             exit 1
           fi
 
