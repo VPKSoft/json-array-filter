@@ -100,6 +100,56 @@ const problems = builder.problems(root);
 - **Other edits:** `setConnector`, `remove` and `move`, for example for drag and drop.
 - **Saving:** store the root as JSON and read it with `builder.load(JSON.parse(text))`, which keeps unfinished conditions too. Or store the expression and read it with `builder.fromExpression(expression)`, which throws if the fields cannot show all of it.
 
+## Test results
+
+The latest results from GitHub Actions, as of 24 December 2026:
+
+- **Unit tests:** all 33 passed on Node.js 22, 24 and 26, on Linux with version 0.1.1 ([run](https://github.com/VPKSoft/json-array-filter/actions/runs/51575520100), commit `88ac833`).
+- **Speed test:** passed with 10,000, 100,000 and 1 million objects on Linux, Windows and macOS. All methods returned the same rows in the same order.
+
+The speed test shows, at all three sizes and on all three systems:
+
+- This library was faster than jsonpath-plus, jmespath and sift, and than the matchers of lodash, es-toolkit, Underscore, Remeda and Ramda, on every level.
+- A handwritten callback was faster on levels 3 to 5, which use many different fields: with `Array.prototype.filter` 1.3 to 6.8 times. On levels 1, 2, 6 and 7 this library was faster than that, except on level 2 with 1 million objects on Windows.
+- es-toolkit and Ramda with a handwritten callback were about as fast or faster in almost every case.
+
+Times for 1 million objects are medians in milliseconds. The number in brackets is relative to this library, so below 1.0x is faster than it. [The comparison](bench/large/README.md) tells how it is measured, and [its results](bench/large/results.md) describe the levels.
+
+| Linux                              |     Level 1 |     Level 2 |      Level 3 |       Level 4 |       Level 5 |     Level 6 |       Level 7 |
+| ---------------------------------- | ----------: | ----------: | -----------: | ------------: | ------------: | ----------: | ------------: |
+| **json-array-filter**              | 13.6 (1.0x) | 30.7 (1.0x) |   125 (1.0x) |    127 (1.0x) |    279 (1.0x) | 52.7 (1.0x) |   76.4 (1.0x) |
+| remeda, matchers                   |  118 (8.7x) |  188 (6.1x) |   194 (1.5x) |    140 (1.1x) |    365 (1.3x) | 87.2 (1.7x) |    107 (1.4x) |
+| lodash, matchers                   | 18.1 (1.3x) |  183 (5.9x) |   533 (4.2x) |    635 (5.0x) |  1,442 (5.2x) |  269 (5.1x) |    289 (3.8x) |
+| jmespath                           | 76.4 (5.6x) |  216 (7.0x) |   377 (3.0x) |    473 (3.7x) |    983 (3.5x) |  258 (4.9x) |    307 (4.0x) |
+| sift                               | 82.8 (6.1x) |  286 (9.3x) |   809 (6.4x) |  1,019 (8.1x) | 3,644 (13.1x) |  216 (4.1x) |    233 (3.1x) |
+| jsonpath-plus                      | 473 (34.7x) | 735 (23.9x) | 1,111 (8.9x) | 1,298 (10.2x) |  2,498 (9.0x) | 657 (12.5x) | 1,059 (13.9x) |
+| `Array.prototype.filter`, callback | 19.8 (1.5x) | 43.7 (1.4x) |  70.5 (0.6x) |   69.3 (0.5x) |   87.8 (0.3x) | 84.7 (1.6x) |    106 (1.4x) |
+| es-toolkit, callback               | 13.7 (1.0x) |   23 (0.7x) |    39 (0.3x) |   54.1 (0.4x) |   79.3 (0.3x) | 39.8 (0.8x) |   64.1 (0.8x) |
+
+| Windows                            |     Level 1 |     Level 2 |      Level 3 |       Level 4 |       Level 5 |     Level 6 |       Level 7 |
+| ---------------------------------- | ----------: | ----------: | -----------: | ------------: | ------------: | ----------: | ------------: |
+| **json-array-filter**              | 9.46 (1.0x) | 58.5 (1.0x) |   134 (1.0x) |    133 (1.0x) |    311 (1.0x) | 60.8 (1.0x) |     72 (1.0x) |
+| remeda, matchers                   | 120 (12.7x) |  200 (3.4x) |   225 (1.7x) |    165 (1.2x) |    415 (1.3x) |  105 (1.7x) |    124 (1.7x) |
+| lodash, matchers                   | 17.7 (1.9x) |  214 (3.7x) |   629 (4.7x) |    794 (6.0x) |  1,637 (5.3x) |  284 (4.7x) |    328 (4.6x) |
+| jmespath                           | 85.8 (9.1x) |  253 (4.3x) |   418 (3.1x) |    656 (4.9x) |  1,103 (3.5x) |  283 (4.7x) |    357 (5.0x) |
+| sift                               | 87.2 (9.2x) |  355 (6.1x) |   889 (6.6x) |  1,207 (9.1x) | 4,272 (13.7x) |  249 (4.1x) |    262 (3.6x) |
+| jsonpath-plus                      | 648 (68.6x) | 988 (16.9x) | 1,305 (9.7x) | 1,910 (14.4x) |  2,963 (9.5x) | 854 (14.0x) | 1,220 (16.9x) |
+| `Array.prototype.filter`, callback |   16 (1.7x) | 51.9 (0.9x) |  89.5 (0.7x) |   80.9 (0.6x) |    106 (0.3x) |  104 (1.7x) |    120 (1.7x) |
+| es-toolkit, callback               | 9.56 (1.0x) | 20.4 (0.3x) |  43.8 (0.3x) |   58.8 (0.4x) |   85.9 (0.3x) | 34.9 (0.6x) |   56.9 (0.8x) |
+
+| macOS                              |     Level 1 |     Level 2 |      Level 3 |       Level 4 |       Level 5 |     Level 6 |       Level 7 |
+| ---------------------------------- | ----------: | ----------: | -----------: | ------------: | ------------: | ----------: | ------------: |
+| **json-array-filter**              | 9.23 (1.0x) | 23.8 (1.0x) |   125 (1.0x) |   94.1 (1.0x) |    224 (1.0x) | 50.8 (1.0x) |   59.6 (1.0x) |
+| remeda, matchers                   | 111 (12.0x) |  184 (7.8x) |   214 (1.7x) |    198 (2.1x) |    375 (1.7x) | 80.5 (1.6x) |    114 (1.9x) |
+| lodash, matchers                   | 19.6 (2.1x) |  175 (7.4x) |   462 (3.7x) |    609 (6.5x) |  1,064 (4.7x) |  270 (5.3x) |    322 (5.4x) |
+| jmespath                           | 73.1 (7.9x) | 327 (13.8x) |   460 (3.7x) |    456 (4.8x) |  1,024 (4.6x) |  258 (5.1x) |    352 (5.9x) |
+| sift                               | 72.7 (7.9x) | 286 (12.0x) |   753 (6.0x) | 1,438 (15.3x) | 3,426 (15.3x) |  259 (5.1x) |    285 (4.8x) |
+| jsonpath-plus                      | 425 (46.1x) | 974 (41.0x) | 1,051 (8.4x) | 1,019 (10.8x) | 3,098 (13.8x) | 534 (10.5x) | 1,315 (22.1x) |
+| `Array.prototype.filter`, callback | 22.8 (2.5x) | 53.4 (2.2x) |  73.7 (0.6x) |     70 (0.7x) |   94.9 (0.4x) | 77.9 (1.5x) |    113 (1.9x) |
+| es-toolkit, callback               | 6.67 (0.7x) |   19 (0.8x) |  46.6 (0.4x) |   55.8 (0.6x) |   70.8 (0.3x) | 30.4 (0.6x) |   49.9 (0.8x) |
+
+Linux and Windows are from [this run](https://github.com/VPKSoft/json-array-filter/actions/runs/51565223275) (commit `f76711d`). It got no macOS runner, so macOS is from [a later run](https://github.com/VPKSoft/json-array-filter/actions/runs/51568430940) (commit `fa5b640`). Both ran on 24 December 2026 with version 0.1.0 on Node.js 26.15, and the filtering code is the same in 0.1.1. The runners are shared and differ in hardware, so the times are noisy: compare the methods within one table, not the systems with each other. The results in `bench/large`, which include 10 million objects, were measured on a desktop PC and are not from these runs.
+
 ## Development
 
 The project setup comes from [npm-ts-template](https://github.com/VPKSoftOrg/npm-ts-template). Development uses Node.js 26 (see `.nvmrc`) and needs at least 22.18.
