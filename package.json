@@ -1,6 +1,6 @@
 {
     "name": "json-array-filter",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Filter arrays of JSON objects with typed, JSON-serializable expressions compiled to closures (no eval, no dependencies)",
     "type": "commonjs",
     "main": "./dist/index.cjs",
