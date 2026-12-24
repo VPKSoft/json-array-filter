@@ -1,6 +1,6 @@
 # Compares this library with the other libraries on Windows, Linux and macOS. The result tables are on
-# the summary page of the run, and it links to the macOS run. The runners are shared and their speed varies, so times never fail the
-# run. It fails when a method crashes or the methods return different rows.
+# the summary page of the run, which links to the macOS run. The runners are shared and their speed
+# varies, so times never fail the run. It fails when a method crashes or the methods return different rows.
 # 10 million objects need more memory than the runners have, so that size is only run by hand.
 
 name: Speed test
