@@ -94,5 +94,5 @@ export const writeReport = (): void => {
             );
         }
     }
-    writeFileSync("bench/large/results.md", out.join("\n") + "\n");
+    writeFileSync("bench/large/results.md", `${out.join("\n")}\n`);
 };
