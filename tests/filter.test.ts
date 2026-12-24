@@ -39,8 +39,9 @@ const people: Person[] = [
         address: { street: "123 Main St", city: "Anytown", code: 50670 },
     },
 ];
-const ids = (expression: Expression<Person>) =>
-    filter(people, expression).map((p) => p.id);
+const ids = (expression: Expression<Person>) => {
+    return filter(people, expression).map((p) => p.id);
+};
 
 test("the original example", () => {
     const expression: Expression<Person> = [
@@ -148,11 +149,14 @@ test("expressions survive a JSON round trip", () => {
 });
 
 test("malformed expressions are rejected with a path", () => {
-    const bad = (expression: unknown, path: string) =>
-        expect(thrownBy(() => compile<any>(expression as any))).toMatchObject({
+    const bad = (expression: unknown, path: string) => {
+        return expect(
+            thrownBy(() => compile<any>(expression as any)),
+        ).toMatchObject({
             name: "FilterExpressionError",
             path,
         });
+    };
     bad([], "expression");
     bad([{ id: 1 }, "or"], "expression");
     bad([{ id: 1 }, { id: 2 }], "expression[1]");
@@ -203,13 +207,14 @@ test("deep paths of every length", () => {
         { a: { b: { c: { d: {} } } } },
         { a: { b: { c: { d: { e: null } } } } },
     ];
-    const wrap = (condition: object, depth: number) =>
-        ["a", "b", "c", "d", "e"]
+    const wrap = (condition: object, depth: number) => {
+        return ["a", "b", "c", "d", "e"]
             .slice(0, depth)
             .reduceRight<object>(
                 (inner, key) => ({ [key]: inner }),
                 condition,
             ) as Expression<Deep>;
+    };
     for (let depth = 0; depth <= 5; depth++) {
         expect(filter([full, ...cut], wrap({ v: 1 }, depth))).toStrictEqual([
             full,

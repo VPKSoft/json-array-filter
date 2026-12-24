@@ -23,21 +23,26 @@ export class FilterExpressionError extends Error {
 
 type Test = (value: any) => boolean;
 
-const isPrimitive = (x: unknown): x is Primitive =>
-    x === null ||
-    typeof x === "string" ||
-    typeof x === "number" ||
-    typeof x === "boolean";
+const isPrimitive = (x: unknown): x is Primitive => {
+    return (
+        x === null ||
+        typeof x === "string" ||
+        typeof x === "number" ||
+        typeof x === "boolean"
+    );
+};
 
 // JSON has no undefined, so a missing property is treated as null.
-const eq = (x: Primitive): Test =>
-    x === null ? (v) => v == null : (v) => v === x;
-const ne = (x: Primitive): Test =>
-    x === null ? (v) => v != null : (v) => v !== x;
+const eq = (x: Primitive): Test => {
+    return x === null ? (v) => v == null : (v) => v === x;
+};
+const ne = (x: Primitive): Test => {
+    return x === null ? (v) => v != null : (v) => v !== x;
+};
 
 // Ordering only matches values of the operand's own type. Without the check,
 // JavaScript coercion would make null > -1 and "10" > 9 true.
-function ordering(op: string, x: unknown, path: string): Test {
+const ordering = (op: string, x: unknown, path: string): Test => {
     if (typeof x !== "number" && typeof x !== "string") {
         throw new FilterExpressionError(
             `"${op}" needs a number or a string`,
@@ -55,20 +60,20 @@ function ordering(op: string, x: unknown, path: string): Test {
         default:
             return (v) => typeof v === type && v <= x;
     }
-}
+};
 
-function text(op: string, x: unknown, path: string): string {
+const text = (op: string, x: unknown, path: string): string => {
     if (typeof x !== "string")
         throw new FilterExpressionError(`"${op}" needs a string`, path);
     return x;
-}
+};
 
-function equality(
+const equality = (
     op: string,
     make: (x: Primitive) => Test,
     x: unknown,
     path: string,
-): Test {
+): Test => {
     if (!isPrimitive(x)) {
         throw new FilterExpressionError(
             `"${op}" needs a string, number, boolean or null`,
@@ -76,7 +81,7 @@ function equality(
         );
     }
     return make(x);
-}
+};
 
 const operators = new Map<string, (operand: unknown, path: string) => Test>([
     ["eq", (x, path) => equality("eq", eq, x, path)],
@@ -129,9 +134,11 @@ const operators = new Map<string, (operand: unknown, path: string) => Test>([
     ],
 ]);
 
-const always: Test = () => true;
+const always: Test = () => {
+    return true;
+};
 
-function all(tests: Test[]): Test {
+const all = (tests: Test[]): Test => {
     const [a, b, c] = tests;
     if (!a) return always;
     if (!b) return a;
@@ -141,9 +148,9 @@ function all(tests: Test[]): Test {
         for (let i = 0; i < tests.length; i++) if (!tests[i]!(v)) return false;
         return true;
     };
-}
+};
 
-function any(tests: Test[]): Test {
+const any = (tests: Test[]): Test => {
     const [a, b, c] = tests;
     if (!b) return a!;
     if (!c) return (v) => a!(v) || b(v);
@@ -151,10 +158,10 @@ function any(tests: Test[]): Test {
         for (let i = 0; i < tests.length; i++) if (tests[i]!(v)) return true;
         return false;
     };
-}
+};
 
 // Splits [a, "and", b, "or", c] into or-groups of and-ed conditions.
-function chain(parts: readonly unknown[], path: string): Test {
+const chain = (parts: readonly unknown[], path: string): Test => {
     if (parts.length === 0)
         throw new FilterExpressionError(
             "An empty array is not a condition",
@@ -181,11 +188,11 @@ function chain(parts: readonly unknown[], path: string): Test {
         );
     }
     return any(groups.map(all));
-}
+};
 
 // Reads a whole path in one closure. Calling one closure per level is much slower, because V8 then
 // sees every key of the filter at the same property access and cannot optimize it for one of them.
-function field(path: readonly string[], test: Test): Test {
+const field = (path: readonly string[], test: Test): Test => {
     const [a, b, c, d] = path as [string, string, string, string];
     switch (path.length) {
         case 1:
@@ -201,15 +208,17 @@ function field(path: readonly string[], test: Test): Test {
             return (v) => rest(v?.[a]?.[b]?.[c]?.[d]);
         }
     }
-}
+};
 
 /** `keys` are the fields above this expression that have not been read yet. */
-function condition(
+const condition = (
     expression: unknown,
     path: string,
     keys: readonly string[] = [],
-): Test {
-    const read = (test: Test) => (keys.length ? field(keys, test) : test);
+): Test => {
+    const read = (test: Test) => {
+        return keys.length ? field(keys, test) : test;
+    };
     if (isPrimitive(expression)) return read(eq(expression));
     if (Array.isArray(expression)) return read(chain(expression, path));
     if (typeof expression !== "object") {
@@ -224,8 +233,12 @@ function condition(
     );
     // A nested object is never an operand, so a data field that happens to be
     // called "in" or "contains" can still be reached: { in: { eq: 5 } }.
-    const isOperator = ([key, operand]: [string, unknown]) =>
-        operators.has(key) && (isPrimitive(operand) || Array.isArray(operand));
+    const isOperator = ([key, operand]: [string, unknown]) => {
+        return (
+            operators.has(key) &&
+            (isPrimitive(operand) || Array.isArray(operand))
+        );
+    };
     const operatorCount = entries.filter(isOperator).length;
     if (operatorCount > 0 && operatorCount < entries.length) {
         throw new FilterExpressionError(
@@ -248,12 +261,12 @@ function condition(
             }),
         ),
     );
-}
+};
 
 /** Compiles an expression into a reusable predicate. Uses closures only, never eval. */
-export function compile<T>(expression: Expression<T>): Predicate<T> {
+export const compile = <T>(expression: Expression<T>): Predicate<T> => {
     return condition(expression, "expression");
-}
+};
 
 const cache = new WeakMap<object, Test>();
 
@@ -261,10 +274,10 @@ const cache = new WeakMap<object, Test>();
  * Filters `items`. The compiled predicate is memoized by the identity of the
  * expression object, so treat an expression as immutable once it has been used.
  */
-export function filter<T>(
+export const filter = <T>(
     items: readonly T[],
     expression: Expression<NoInfer<T>>,
-): T[] {
+): T[] => {
     let test: Test | undefined;
     if (typeof expression === "object" && expression !== null) {
         test = cache.get(expression);
@@ -281,4 +294,4 @@ export function filter<T>(
         if (test(item)) result.push(item);
     }
     return result;
-}
+};

@@ -34,28 +34,43 @@ export type Level = {
 };
 
 // Checks that lodash, Ramda and Remeda have no function for, shared so that none gets a better version.
-const between = (low: number, high: number) => (v: unknown) =>
-    typeof v === "number" && v >= low && v < high;
-const above = (x: number) => (v: unknown) => typeof v === "number" && v > x;
-const below = (x: number) => (v: unknown) => typeof v === "number" && v < x;
-const oneOf =
-    (...list: unknown[]) =>
-    (v: unknown) =>
-        list.includes(v);
-const is = (x: unknown) => (v: unknown) => v === x;
-const not = (x: unknown) => (v: unknown) => v !== x;
-const starts = (s: string) => (v: unknown) =>
-    typeof v === "string" && v.startsWith(s);
-const ends = (s: string) => (v: unknown) =>
-    typeof v === "string" && v.endsWith(s);
-const has = (x: string) => (v: unknown) => Array.isArray(v) && v.includes(x);
-const present = (v: unknown) => v != null;
-const absent = (v: unknown) => v == null;
+const between = (low: number, high: number) => {
+    return (v: unknown) => typeof v === "number" && v >= low && v < high;
+};
+const above = (x: number) => {
+    return (v: unknown) => typeof v === "number" && v > x;
+};
+const below = (x: number) => {
+    return (v: unknown) => typeof v === "number" && v < x;
+};
+const oneOf = (...list: unknown[]) => {
+    return (v: unknown) => list.includes(v);
+};
+const is = (x: unknown) => {
+    return (v: unknown) => v === x;
+};
+const not = (x: unknown) => {
+    return (v: unknown) => v !== x;
+};
+const starts = (s: string) => {
+    return (v: unknown) => typeof v === "string" && v.startsWith(s);
+};
+const ends = (s: string) => {
+    return (v: unknown) => typeof v === "string" && v.endsWith(s);
+};
+const has = (x: string) => {
+    return (v: unknown) => Array.isArray(v) && v.includes(x);
+};
+const present = (v: unknown) => {
+    return v != null;
+};
+const absent = (v: unknown) => {
+    return v == null;
+};
 /** Remeda has no path matchers, so a part of the row is picked with a function. */
-const on =
-    <V,>(get: (row: Row) => V, test: (value: any) => boolean): Test =>
-    (row) =>
-        test(get(row));
+const on = <V,>(get: (row: Row) => V, test: (value: any) => boolean): Test => {
+    return (row) => test(get(row));
+};
 
 export const levels: Record<string, Level> = {
     "1": {

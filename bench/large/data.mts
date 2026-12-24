@@ -101,14 +101,18 @@ const frequencies = ["daily", "weekly", "monthly", "never"];
 const blockSize = 10_000;
 
 /** One block of rows as JSON. The seed depends on the block, so blocks can be made in any order. */
-function makeBlock(start: number, size: number): string {
+const makeBlock = (start: number, size: number): string => {
     let seed = 20261224 + start;
     const random = (k: number) => {
         seed = (seed * 48271) % 2147483647;
         return seed % k;
     };
-    const pick = <T,>(list: readonly T[]): T => list[random(list.length)]!;
-    const two = (n: number) => String(n).padStart(2, "0");
+    const pick = <T,>(list: readonly T[]): T => {
+        return list[random(list.length)]!;
+    };
+    const two = (n: number) => {
+        return String(n).padStart(2, "0");
+    };
     const make = (id: number): Row => {
         const first = pick(firsts);
         const last = pick(lasts);
@@ -169,18 +173,18 @@ function makeBlock(start: number, size: number): string {
     return JSON.stringify(
         Array.from({ length: size }, (_, i) => make(start + i + 1)),
     );
-}
+};
 
 /**
  * Deterministic rows. Worker threads write them as JSON and this thread parses that, so the objects
  * have the same memory layout and separate string instances that rows from a file or an API have.
  * The workers have ended when the promise resolves, so they do not disturb a measurement.
  */
-export async function makeRows(count: number): Promise<Row[]> {
+export const makeRows = async (count: number): Promise<Row[]> => {
     const rows = new Array<Row>(count);
     let next = 0;
-    const run = () =>
-        new Promise<void>((resolve, reject) => {
+    const run = () => {
+        return new Promise<void>((resolve, reject) => {
             const worker = new Worker(new URL(import.meta.url), {
                 workerData: "makeRows",
             });
@@ -199,11 +203,12 @@ export async function makeRows(count: number): Promise<Row[]> {
             worker.on("error", reject);
             request();
         });
+    };
     await Promise.all(
         Array.from({ length: Math.min(6, availableParallelism()) }, run),
     );
     return rows;
-}
+};
 
 if (!isMainThread && workerData === "makeRows") {
     parentPort!.on("message", ([start, size]: [number, number]) =>

@@ -5,12 +5,19 @@ import type { Result } from "./run.mts";
 
 const ours = "json-array-filter";
 const folder = "bench/large/results";
-const whole = (n: number) => n.toLocaleString("en-US");
-const time = (ms: number) =>
-    ms >= 100 ? whole(Math.round(ms)) : String(Number(ms.toPrecision(3)));
-const line = (cells: string[]) => `| ${cells.join(" | ")} |`;
+const whole = (n: number) => {
+    return n.toLocaleString("en-US");
+};
+const time = (ms: number) => {
+    return ms >= 100
+        ? whole(Math.round(ms))
+        : String(Number(ms.toPrecision(3)));
+};
+const line = (cells: string[]) => {
+    return `| ${cells.join(" | ")} |`;
+};
 
-export function writeReport(): void {
+export const writeReport = (): void => {
     const files = readdirSync(folder)
         .filter((f) => f.endsWith(".json"))
         .map(
@@ -24,10 +31,12 @@ export function writeReport(): void {
         )
         .sort((a, b) => b.rows - a.rows);
     const keys = Object.keys(levels);
-    const header = (first: string) => [
-        line([first, ...keys.map((k) => `Level ${k}`)]),
-        line(["---", ...keys.map(() => "---:")]),
-    ];
+    const header = (first: string) => {
+        return [
+            line([first, ...keys.map((k) => `Level ${k}`)]),
+            line(["---", ...keys.map(() => "---:")]),
+        ];
+    };
     const { machine } = files[0]!;
     const out = [
         "# Results",
@@ -42,8 +51,11 @@ export function writeReport(): void {
         ),
     ];
     for (const file of files) {
-        const find = (method: string, level: string) =>
-            file.results.find((r) => r.method === method && r.level === level);
+        const find = (method: string, level: string) => {
+            return file.results.find(
+                (r) => r.method === method && r.level === level,
+            );
+        };
         out.push(
             "",
             `## ${whole(file.rows)} objects`,
@@ -58,8 +70,8 @@ export function writeReport(): void {
                 ...keys.map((k) => whole(find(ours, k)?.matches ?? 0)),
             ]),
         );
-        const row = (method: string) =>
-            line([
+        const row = (method: string) => {
+            return line([
                 method === ours ? `**${ours}**` : method,
                 ...keys.map((k) => {
                     const r = find(method, k);
@@ -69,6 +81,7 @@ export function writeReport(): void {
                         : "-";
                 }),
             ]);
+        };
         for (const group of ["query", "blocks", "callback", "base"] as const) {
             const names = Object.keys(methods).filter(
                 (m) => m !== ours && methods[m]!.group === group,
@@ -82,4 +95,4 @@ export function writeReport(): void {
         }
     }
     writeFileSync("bench/large/results.md", out.join("\n") + "\n");
-}
+};

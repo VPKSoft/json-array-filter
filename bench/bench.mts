@@ -37,7 +37,7 @@ const mongo = {
 };
 
 // Walks the expression again for every item: the approach compiling avoids.
-function interpret(e: any, v: any): boolean {
+const interpret = (e: any, v: any): boolean => {
     if (Array.isArray(e)) {
         let result = interpret(e[0], v);
         for (let i = 1; i < e.length; i += 2) {
@@ -60,7 +60,7 @@ function interpret(e: any, v: any): boolean {
             return false;
     }
     return true;
-}
+};
 
 const generatedSource = `return p.id > 1 && p.address.city === "Othertown" && (p.surname === "Doe" || p.surname === "Smith")
     || p.id === 1 && p.address.city === "Anytown"`;
@@ -95,7 +95,7 @@ const methods: Record<string, () => (rows: Person[]) => Person[]> = {
     },
 };
 
-function makeRows(n: number): Person[] {
+const makeRows = (n: number): Person[] => {
     const cities = ["Anytown", "Othertown", "Thirdtown"];
     const surnames = ["Doe", "Smith", "Jones", "Brown"];
     let seed = 1;
@@ -113,7 +113,7 @@ function makeRows(n: number): Person[] {
             code: 50000 + random(1000),
         },
     }));
-}
+};
 
 const only = process.argv[2];
 if (only) {

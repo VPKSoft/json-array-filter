@@ -22,14 +22,15 @@ export type Result = {
     checksum: number;
 };
 
-const checksum = (rows: Row[]) =>
-    rows.reduce((sum, r, i) => (sum * 31 + r.id + i) % 2147483647, 7);
+const checksum = (rows: Row[]) => {
+    return rows.reduce((sum, r, i) => (sum * 31 + r.id + i) % 2147483647, 7);
+};
 
-async function measure(
+const measure = async (
     method: string,
     level: string,
     count: number,
-): Promise<Omit<Result, "method" | "level">> {
+): Promise<Omit<Result, "method" | "level">> => {
     const run = methods[method]!.prepare(levels[level]!)!;
     const rows = await makeRows(count);
     // Warm up on a small part, so that slow methods are optimized too without taking minutes.
@@ -71,24 +72,13 @@ async function measure(
         matches: found.length,
         checksum: checksum(found),
     };
-}
+};
 
-const [first, second, third] = process.argv.slice(2);
-if (first === "--one") {
-    console.log(
-        JSON.stringify(await measure(second!, third!, Number(process.argv[5]))),
-    );
-} else {
-    const chosen = !first || first === "all" ? sizes : [Number(first)];
-    for (const count of chosen) runAll(count, second ?? "", third);
-    writeReport();
-}
-
-function runAll(
+const runAll = (
     count: number,
     methodPart: string,
     onlyLevel: string | undefined,
-): void {
+): void => {
     console.log(`${count} rows`);
     const file = `bench/large/results/${count}.json`;
     const fresh: Result[] = [];
@@ -183,4 +173,15 @@ function runAll(
             2,
         ) + "\n",
     );
+};
+
+const [first, second, third] = process.argv.slice(2);
+if (first === "--one") {
+    console.log(
+        JSON.stringify(await measure(second!, third!, Number(process.argv[5]))),
+    );
+} else {
+    const chosen = !first || first === "all" ? sizes : [Number(first)];
+    for (const count of chosen) runAll(count, second ?? "", third);
+    writeReport();
 }
