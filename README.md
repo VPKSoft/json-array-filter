@@ -123,14 +123,31 @@ The benchmarks measure the built package. The other libraries are only used by t
 - **Speed test** compares the libraries with 10,000, 100,000 and 1 million objects on Linux, Windows and macOS when `src/index.ts` or `src/types.ts` changes, or when started by hand. The tables are on the summary page of each run. It fails on wrong results, not on slow times.
 - **Publish package** publishes to npm when a GitHub release is published. Started by hand, it only runs the checks.
 
+## Versioning
+
+The package follows [Semantic Versioning](https://semver.org), and [the changelog](CHANGELOG.md) lists the changes of each version.
+
+| Change                                             | From 1.0.0 on | Before 1.0.0 |
+| -------------------------------------------------- | ------------- | ------------ |
+| Breaking: code or saved filters may need an update | `major`       | `minor`      |
+| New feature                                        | `minor`       | `minor`      |
+| Bug fix or faster code                             | `patch`       | `patch`      |
+
+These can break: the exports and types of `json-array-filter` and `json-array-filter/builder`, what an expression matches, saved expressions and builder filters, and the supported Node.js versions.
+
 ## Publish
 
 npm only accepts a trusted publisher for a package that already exists, so the first version is published by hand:
 
 1. Run `npm login` and `npm publish`. It lints, type checks, builds and tests the package first.
-2. On npmjs.com, open the package's Settings > Trusted publishing and add GitHub Actions with the user `VPKSoft`, the repository `json-array-filter`, the workflow `npm-publish.yml` and the environment `npm`. Allow `npm publish`. The setup expires if nothing is published with it within 2 days, so do this just before the next release.
+2. Tag that commit with `git tag v0.1.0` and `git push origin v0.1.0`. Do not make a GitHub release for it, as that would try to publish the same version again.
+3. On npmjs.com, open the package's Settings > Trusted publishing and add GitHub Actions with the user `VPKSoft`, the repository `json-array-filter`, the workflow `npm-publish.yml` and the environment `npm`. Allow `npm publish`. The setup expires if nothing is published with it within 2 days, so do this just before the next release.
 
-After that, update the `version` in `package.json` and publish a GitHub release whose tag is the same version, for example `v0.2.0`.
+For every later version:
+
+1. On a new branch, run `npm version patch`, `npm version minor` or `npm version major`. It updates `package.json` and `package-lock.json` and moves the changes under "Unreleased" in `CHANGELOG.md` under the new version. It makes no commit or tag.
+2. Commit, and merge the pull request to `main`.
+3. Publish a GitHub release from `main` with the new tag, for example `v0.2.0`. The workflow checks that the tag, `package.json` and `CHANGELOG.md` have the same version, and publishes to npm.
 
 ## License
 

@@ -37,7 +37,8 @@
         }
     },
     "files": [
-        "dist"
+        "dist",
+        "CHANGELOG.md"
     ],
     "sideEffects": false,
     "engines": {
@@ -53,6 +54,8 @@
         "bench": "npm run build && node bench/bench.mts",
         "bench:large": "npm run build && node bench/large/run.mts",
         "verify": "npm run lint && npm run typecheck && npm run build && npm test && npm run check-exports",
+        "preversion": "node scripts/changelog.mjs check",
+        "version": "node scripts/changelog.mjs release",
         "prepublishOnly": "npm run lint && npm run typecheck && npm run build && npm test"
     },
     "repository": {
