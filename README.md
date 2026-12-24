@@ -65,9 +65,20 @@ The project setup comes from [npm-ts-template](https://github.com/VPKSoftOrg/npm
 
 The benchmarks measure the built package. The other libraries are only used by them.
 
+## Workflows
+
+- **Lint & Test package** runs on every pull request and push to `main`, on Node.js 22, 24 and 26.
+- **Speed test** compares the libraries with 10,000, 100,000 and 1 million objects on Linux, Windows and macOS when the code or the benchmarks change. The tables are on the summary page of each run. It fails on wrong results, not on slow times.
+- **Publish package** publishes to npm when a GitHub release is published. Started by hand, it only runs the checks.
+
 ## Publish
 
-Update the `version` in `package.json`, run `npm run check-exports`, log in with `npm login` and run `npm publish`. It lints, type checks, builds and tests the package first.
+npm only accepts a trusted publisher for a package that already exists, so the first version is published by hand:
+
+1. Run `npm login` and `npm publish`. It lints, type checks, builds and tests the package first.
+2. On npmjs.com, open the package's Settings > Trusted publishing and add GitHub Actions with the user `VPKSoft`, the repository `json-array-filter`, the workflow `npm-publish.yml` and the environment `npm`. Allow `npm publish`. The setup expires if nothing is published with it within 2 days, so do this just before the next release.
+
+After that, update the `version` in `package.json` and publish a GitHub release whose tag is the same version, for example `v0.2.0`.
 
 ## License
 

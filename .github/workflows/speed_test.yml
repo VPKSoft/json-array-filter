@@ -1,0 +1,108 @@
+# Compares this library with the other libraries on Windows, Linux and macOS. The result tables are on
+# the summary page of the run. The runners are shared and their speed varies, so times never fail the
+# run. It fails when a method crashes or the methods return different rows.
+# 10 million objects need more memory than the runners have, so that size is only run by hand.
+
+name: Speed test
+
+on:
+  push:
+    branches:
+      - main
+    paths: &paths
+      - "src/**"
+      - "bench/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsdown.config.mts"
+      - ".nvmrc"
+      - ".github/workflows/speed_test.yml"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  speed:
+    name: ${{ matrix.os }}, ${{ matrix.rows }} objects
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    # GitHub sometimes has no macOS runner available in time. The "Result" job below tells that apart
+    # from a real macOS failure.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        rows: [10000, 100000, 1000000]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js and npm cache
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - run: npm ci
+
+      # The committed results are from another computer and would be mixed with the new ones
+      - name: Remove the committed results
+        shell: bash
+        run: rm -r bench/large/results bench/large/results.md
+
+      - name: Run the speed test
+        run: npm run bench:large -- ${{ matrix.rows }}
+
+      - name: Show the results on the summary page
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          if [ -f bench/large/results.md ]; then
+            { echo "# ${{ matrix.os }}"; tail -n +2 bench/large/results.md; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload the results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: speed-${{ matrix.os }}-${{ matrix.rows }}
+          path: |
+            bench/large/results
+            bench/large/results.md
+
+  result:
+    name: Result
+    needs: speed
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      # A macOS job that never got a runner has no runner name and is ignored with a warning
+      - name: Fail on every failure except a missing macOS runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.name != "Result") | [.name, .conclusion, .runner_name // ""] | join("|")' > jobs.txt
+          failed=0
+          while IFS='|' read -r name conclusion runner; do
+            if [ "$conclusion" = "success" ]; then
+              echo "$name: success"
+            elif [[ "$name" == macos-* && -z "$runner" ]]; then
+              echo "::warning::$name: ignored, because GitHub did not provide a macOS runner"
+            else
+              echo "::error::$name: $conclusion"
+              failed=1
+            fi
+          done < jobs.txt
+          exit "$failed"

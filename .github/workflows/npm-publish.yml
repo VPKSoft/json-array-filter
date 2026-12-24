@@ -1,0 +1,76 @@
+# Checks, builds and tests the package, then publishes it to npm when a GitHub release is published.
+# The release tag must match the version in package.json. Starting the workflow by hand only runs the
+# checks and never publishes.
+# Publishing uses npm trusted publishing (OIDC), so no npm token is stored. The README tells how to set
+# it up. See https://docs.npmjs.com/trusted-publishers
+
+name: Publish package
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Publish one release at a time, and never cancel a publish that has started
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Check the package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+
+      - name: Check that the release tag matches the version
+        if: github.event_name == 'release'
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "${RELEASE_TAG#v}" != "$version" ]; then
+            echo "::error file=package.json::Release tag '$RELEASE_TAG' does not match the package.json version '$version'."
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm run verify
+      - name: Show the files of the package
+        run: npm pack --dry-run
+
+  publish-npm:
+    name: Publish to npm
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # Required for npm trusted publishing
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          registry-url: "https://registry.npmjs.org/"
+          package-manager-cache: false
+
+      - run: npm ci
+      # Runs the prepublishOnly checks and the build first
+      - run: npm publish --access public
