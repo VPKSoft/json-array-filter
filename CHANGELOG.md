@@ -4,7 +4,11 @@ The versions follow [Semantic Versioning](https://semver.org). The README tells 
 
 ## Unreleased
 
-## 0.1.0
+## 0.1.1 - 2026-12-24
+
+- No changes to the code. This is the first version published by the GitHub workflow.
+
+## 0.1.0 - 2026-12-24
 
 The first version:
 
