@@ -68,7 +68,7 @@ The benchmarks measure the built package. The other libraries are only used by t
 ## Workflows
 
 - **Lint & Test package** runs on every pull request and push to `main`, on Node.js 22, 24 and 26.
-- **Speed test** compares the libraries with 10,000, 100,000 and 1 million objects on Linux, Windows and macOS when the code or the benchmarks change. The tables are on the summary page of each run. It fails on wrong results, not on slow times.
+- **Speed test** compares the libraries with 10,000, 100,000 and 1 million objects on Linux, Windows and macOS when `src/index.ts` or `src/types.ts` changes, or when started by hand. The tables are on the summary page of each run. It fails on wrong results, not on slow times.
 - **Publish package** publishes to npm when a GitHub release is published. Started by hand, it only runs the checks.
 
 ## Publish

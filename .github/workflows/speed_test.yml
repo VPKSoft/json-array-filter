@@ -9,14 +9,11 @@ on:
   push:
     branches:
       - main
+    # Only the core code: src/index.ts and every file it imports. Add new files that it imports here.
+    # After changing the benchmarks, the dependencies or the build, start this workflow by hand.
     paths: &paths
-      - "src/**"
-      - "bench/**"
-      - "package.json"
-      - "package-lock.json"
-      - "tsdown.config.mts"
-      - ".nvmrc"
-      - ".github/workflows/speed_test.yml"
+      - "src/index.ts"
+      - "src/types.ts"
   pull_request:
     paths: *paths
   workflow_dispatch:
