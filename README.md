@@ -37,4 +37,4 @@ Conditions on objects inside an array field are not supported.
 
 ## Commands
 
-`npm install`, then `npm test` or `npm run bench`. `npm run bench:large` compares this library with lodash, es-toolkit, Underscore, Remeda, Ramda, jsonpath-plus, jmespath and sift on 10 million objects; see [the results](bench/large/README.md). Those libraries and `mingo` are only used by the benchmarks.
+`npm install`, then `npm test` or `npm run bench`. `npm run bench:large` compares this library with lodash, es-toolkit, Underscore, Remeda, Ramda, jsonpath-plus, jmespath and sift on 10,000 to 10 million objects; see [the comparison](bench/large/README.md). Those libraries and `mingo` are only used by the benchmarks.

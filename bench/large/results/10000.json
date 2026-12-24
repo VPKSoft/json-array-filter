@@ -1,0 +1,1001 @@
+{
+  "date": "2026-12-24",
+  "rows": 10000,
+  "machine": {
+    "cpu": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "memoryGB": 62,
+    "node": "v26.13.0"
+  },
+  "results": [
+    {
+      "method": "Array.prototype.filter",
+      "level": "1",
+      "ms": 0.06147942122186489,
+      "min": 0.05994437299035367,
+      "max": 0.06613151125401939,
+      "runs": 9,
+      "matches": 1987,
+      "checksum": 787204693
+    },
+    {
+      "method": "json-array-filter",
+      "level": "1",
+      "ms": 0.02061024734982335,
+      "min": 0.01981272084805657,
+      "max": 0.02645924617196698,
+      "runs": 9,
+      "matches": 1987,
+      "checksum": 787204693
+    },
+    {
+      "method": "lodash, callback",
+      "level": "1",
+      "ms": 0.05838348348348305,
+      "min": 0.05605375375375365,
+      "max": 0.07352762762762756,
+      "runs": 9,
+      "matches": 1987,
+      "checksum": 787204693
+    },
+    {
+      "method": "es-toolkit, callback",
+      "level": "1",
+      "ms": 0.015264850136239785,
+      "min": 0.014851498637602168,
+      "max": 0.015688919164396017,
+      "runs": 9,
+      "matches": 1987,
+      "checksum": 787204693
+    },
+    {
+      "method": "underscore, callback",
+      "level": "1",
+      "ms": 0.07209389312977098,
+      "min": 0.06986488549618297,
+      "max": 0.076363358778626,
+      "runs": 9,
+      "matches": 1987,
+      "checksum": 787204693
+    },
+    {
+      "method": "remeda, callback",
+      "level": "1",
+      "ms": 0.06102292993630576,
+      "min": 0.05967229299363075,
+      "max": 0.06388566878980903,
+      "runs": 9,
+      "matches": 1987,
+      "checksum": 787204693
+    },
+    {
+      "method": "ramda, callback",
+      "level": "1",
+      "ms": 0.015489325362937591,
+      "min": 0.014647139197267275,
+      "max": 0.016128522630230437,
+      "runs": 9,
+      "matches": 1987,
+      "checksum": 787204693
+    },
+    {
+      "method": "lodash, matchers",
+      "level": "1",
+      "ms": 0.06825000000000006,
+      "min": 0.06673896551724126,
+      "max": 0.07165241379310326,
+      "runs": 9,
+      "matches": 1987,
+      "checksum": 787204693
+    },
+    {
+      "method": "es-toolkit, matchers",
+      "level": "1",
+      "ms": 0.5479729729729723,
+      "min": 0.5237135135135126,
+      "max": 0.7418054054054068,
+      "runs": 9,
+      "matches": 1987,
+      "checksum": 787204693
+    },
+    {
+      "method": "underscore, matchers",
+      "level": "1",
+      "ms": 0.15021692307692283,
+      "min": 0.14694307692307645,
+      "max": 0.15457538461538434,
+      "runs": 9,
+      "matches": 1987,
+      "checksum": 787204693
+    },
+    {
+      "method": "remeda, matchers",
+      "level": "1",
+      "ms": 0.49395897435897496,
+      "min": 0.4876512820512802,
+      "max": 0.5045128205128216,
+      "runs": 9,
+      "matches": 1987,
+      "checksum": 787204693
+    },
+    {
+      "method": "ramda, matchers",
+      "level": "1",
+      "ms": 0.42590666666666643,
+      "min": 0.4176666666666683,
+      "max": 0.4934355555555562,
+      "runs": 9,
+      "matches": 1987,
+      "checksum": 787204693
+    },
+    {
+      "method": "jsonpath-plus",
+      "level": "1",
+      "ms": 2.7599375000000066,
+      "min": 2.463012500000005,
+      "max": 3.3997375000000147,
+      "runs": 9,
+      "matches": 1987,
+      "checksum": 787204693
+    },
+    {
+      "method": "jmespath",
+      "level": "1",
+      "ms": 0.3913537037037039,
+      "min": 0.36304999999999965,
+      "max": 0.6693148148148154,
+      "runs": 9,
+      "matches": 1987,
+      "checksum": 787204693
+    },
+    {
+      "method": "sift",
+      "level": "1",
+      "ms": 0.35247543859649094,
+      "min": 0.34346491228070153,
+      "max": 0.5117701754385958,
+      "runs": 9,
+      "matches": 1987,
+      "checksum": 787204693
+    },
+    {
+      "method": "Array.prototype.filter",
+      "level": "2",
+      "ms": 0.06738776223776241,
+      "min": 0.06529265734265753,
+      "max": 0.07475069930069923,
+      "runs": 9,
+      "matches": 719,
+      "checksum": 1798331829
+    },
+    {
+      "method": "json-array-filter",
+      "level": "2",
+      "ms": 0.22694235294117573,
+      "min": 0.21848352941176472,
+      "max": 0.23380352941176438,
+      "runs": 9,
+      "matches": 719,
+      "checksum": 1798331829
+    },
+    {
+      "method": "lodash, callback",
+      "level": "2",
+      "ms": 0.07830159362549784,
+      "min": 0.07770796812749033,
+      "max": 0.08697968127490047,
+      "runs": 9,
+      "matches": 719,
+      "checksum": 1798331829
+    },
+    {
+      "method": "es-toolkit, callback",
+      "level": "2",
+      "ms": 0.024091689373297046,
+      "min": 0.022637329700272373,
+      "max": 0.028336784741144316,
+      "runs": 9,
+      "matches": 719,
+      "checksum": 1798331829
+    },
+    {
+      "method": "underscore, callback",
+      "level": "2",
+      "ms": 0.06935326460481084,
+      "min": 0.06162061855670104,
+      "max": 0.07599553264604801,
+      "runs": 9,
+      "matches": 719,
+      "checksum": 1798331829
+    },
+    {
+      "method": "remeda, callback",
+      "level": "2",
+      "ms": 0.07328768115942025,
+      "min": 0.06744021739130451,
+      "max": 0.0752760869565218,
+      "runs": 9,
+      "matches": 719,
+      "checksum": 1798331829
+    },
+    {
+      "method": "ramda, callback",
+      "level": "2",
+      "ms": 0.01615827552031708,
+      "min": 0.015543508424182364,
+      "max": 0.019241823587710455,
+      "runs": 9,
+      "matches": 719,
+      "checksum": 1798331829
+    },
+    {
+      "method": "lodash, matchers",
+      "level": "2",
+      "ms": 0.5675294117647073,
+      "min": 0.5558411764705912,
+      "max": 0.5836235294117654,
+      "runs": 9,
+      "matches": 719,
+      "checksum": 1798331829
+    },
+    {
+      "method": "es-toolkit, matchers",
+      "level": "2",
+      "ms": 1.4530500000000026,
+      "min": 1.412778571428573,
+      "max": 1.7058000000000024,
+      "runs": 9,
+      "matches": 719,
+      "checksum": 1798331829
+    },
+    {
+      "method": "remeda, matchers",
+      "level": "2",
+      "ms": 0.6681806451612917,
+      "min": 0.6531838709677414,
+      "max": 0.7591645161290275,
+      "runs": 9,
+      "matches": 719,
+      "checksum": 1798331829
+    },
+    {
+      "method": "ramda, matchers",
+      "level": "2",
+      "ms": 0.6957466666666657,
+      "min": 0.6874366666666674,
+      "max": 0.8630766666666659,
+      "runs": 9,
+      "matches": 719,
+      "checksum": 1798331829
+    },
+    {
+      "method": "jsonpath-plus",
+      "level": "2",
+      "ms": 4.0756999999999834,
+      "min": 3.8537599999999883,
+      "max": 5.048320000000013,
+      "runs": 9,
+      "matches": 719,
+      "checksum": 1798331829
+    },
+    {
+      "method": "jmespath",
+      "level": "2",
+      "ms": 0.9684047619047566,
+      "min": 0.939738095238091,
+      "max": 1.3874000000000002,
+      "runs": 9,
+      "matches": 719,
+      "checksum": 1798331829
+    },
+    {
+      "method": "sift",
+      "level": "2",
+      "ms": 1.1195444444444496,
+      "min": 1.0990944444444481,
+      "max": 1.3964333333333343,
+      "runs": 9,
+      "matches": 719,
+      "checksum": 1798331829
+    },
+    {
+      "method": "Array.prototype.filter",
+      "level": "3",
+      "ms": 0.08213865546218525,
+      "min": 0.07883445378151269,
+      "max": 0.08419285714285729,
+      "runs": 9,
+      "matches": 239,
+      "checksum": 143292818
+    },
+    {
+      "method": "json-array-filter",
+      "level": "3",
+      "ms": 0.30455238095238196,
+      "min": 0.29762698412698396,
+      "max": 0.3496650793650797,
+      "runs": 9,
+      "matches": 239,
+      "checksum": 143292818
+    },
+    {
+      "method": "lodash, callback",
+      "level": "3",
+      "ms": 0.07101494252873561,
+      "min": 0.06643639846743274,
+      "max": 0.07821877394636036,
+      "runs": 9,
+      "matches": 239,
+      "checksum": 143292818
+    },
+    {
+      "method": "es-toolkit, callback",
+      "level": "3",
+      "ms": 0.03000150250417367,
+      "min": 0.029144741235392395,
+      "max": 0.036076126878130214,
+      "runs": 9,
+      "matches": 239,
+      "checksum": 143292818
+    },
+    {
+      "method": "underscore, callback",
+      "level": "3",
+      "ms": 0.0879446428571425,
+      "min": 0.08136249999999988,
+      "max": 0.10536919642857155,
+      "runs": 9,
+      "matches": 239,
+      "checksum": 143292818
+    },
+    {
+      "method": "remeda, callback",
+      "level": "3",
+      "ms": 0.06774456928838957,
+      "min": 0.06476928838951318,
+      "max": 0.0901741573033704,
+      "runs": 9,
+      "matches": 239,
+      "checksum": 143292818
+    },
+    {
+      "method": "ramda, callback",
+      "level": "3",
+      "ms": 0.03048223350253824,
+      "min": 0.02923891708967838,
+      "max": 0.031653976311336686,
+      "runs": 9,
+      "matches": 239,
+      "checksum": 143292818
+    },
+    {
+      "method": "lodash, matchers",
+      "level": "3",
+      "ms": 2.121569999999997,
+      "min": 2.081320000000005,
+      "max": 2.4017799999999854,
+      "runs": 9,
+      "matches": 239,
+      "checksum": 143292818
+    },
+    {
+      "method": "es-toolkit, matchers",
+      "level": "3",
+      "ms": 1.1443470588235347,
+      "min": 1.1318470588235294,
+      "max": 1.2674588235294162,
+      "runs": 9,
+      "matches": 239,
+      "checksum": 143292818
+    },
+    {
+      "method": "remeda, matchers",
+      "level": "3",
+      "ms": 0.6730099999999993,
+      "min": 0.6554000000000012,
+      "max": 0.8374599999999949,
+      "runs": 9,
+      "matches": 239,
+      "checksum": 143292818
+    },
+    {
+      "method": "ramda, matchers",
+      "level": "3",
+      "ms": 0.6871107142857146,
+      "min": 0.678685714285714,
+      "max": 0.7260142857142853,
+      "runs": 9,
+      "matches": 239,
+      "checksum": 143292818
+    },
+    {
+      "method": "jsonpath-plus",
+      "level": "3",
+      "ms": 5.595799999999997,
+      "min": 5.451349999999991,
+      "max": 6.6784999999999854,
+      "runs": 9,
+      "matches": 239,
+      "checksum": 143292818
+    },
+    {
+      "method": "jmespath",
+      "level": "3",
+      "ms": 1.5953749999999995,
+      "min": 1.5515833333333262,
+      "max": 2.0402083333333203,
+      "runs": 9,
+      "matches": 239,
+      "checksum": 143292818
+    },
+    {
+      "method": "sift",
+      "level": "3",
+      "ms": 3.6360499999999925,
+      "min": 3.4693666666666636,
+      "max": 5.011699999999981,
+      "runs": 9,
+      "matches": 239,
+      "checksum": 143292818
+    },
+    {
+      "method": "Array.prototype.filter",
+      "level": "4",
+      "ms": 0.12061509433962223,
+      "min": 0.11860251572327042,
+      "max": 0.12747547169811316,
+      "runs": 9,
+      "matches": 822,
+      "checksum": 1355823215
+    },
+    {
+      "method": "json-array-filter",
+      "level": "4",
+      "ms": 0.3202645161290324,
+      "min": 0.31697580645161527,
+      "max": 0.33782741935483646,
+      "runs": 9,
+      "matches": 822,
+      "checksum": 1355823215
+    },
+    {
+      "method": "lodash, callback",
+      "level": "4",
+      "ms": 0.11592777777777785,
+      "min": 0.10952345679012339,
+      "max": 0.15001604938271595,
+      "runs": 9,
+      "matches": 822,
+      "checksum": 1355823215
+    },
+    {
+      "method": "es-toolkit, callback",
+      "level": "4",
+      "ms": 0.0709139194139195,
+      "min": 0.06744395604395599,
+      "max": 0.08663516483516513,
+      "runs": 9,
+      "matches": 822,
+      "checksum": 1355823215
+    },
+    {
+      "method": "underscore, callback",
+      "level": "4",
+      "ms": 0.1299587837837842,
+      "min": 0.12773445945945977,
+      "max": 0.16215945945945937,
+      "runs": 9,
+      "matches": 822,
+      "checksum": 1355823215
+    },
+    {
+      "method": "remeda, callback",
+      "level": "4",
+      "ms": 0.1212768749999995,
+      "min": 0.11679624999999945,
+      "max": 0.1278043750000002,
+      "runs": 9,
+      "matches": 822,
+      "checksum": 1355823215
+    },
+    {
+      "method": "ramda, callback",
+      "level": "4",
+      "ms": 0.06081948051948047,
+      "min": 0.05950422077922053,
+      "max": 0.06390227272727286,
+      "runs": 9,
+      "matches": 822,
+      "checksum": 1355823215
+    },
+    {
+      "method": "lodash, matchers",
+      "level": "4",
+      "ms": 2.769285714285713,
+      "min": 2.6825285714285525,
+      "max": 2.82462857142858,
+      "runs": 9,
+      "matches": 822,
+      "checksum": 1355823215
+    },
+    {
+      "method": "es-toolkit, matchers",
+      "level": "4",
+      "ms": 1.8227727272727117,
+      "min": 1.79878181818182,
+      "max": 1.8878090909091,
+      "runs": 9,
+      "matches": 822,
+      "checksum": 1355823215
+    },
+    {
+      "method": "remeda, matchers",
+      "level": "4",
+      "ms": 0.48443095238095185,
+      "min": 0.4693976190476189,
+      "max": 0.5004928571428552,
+      "runs": 9,
+      "matches": 822,
+      "checksum": 1355823215
+    },
+    {
+      "method": "ramda, matchers",
+      "level": "4",
+      "ms": 1.084636842105259,
+      "min": 1.0656210526315792,
+      "max": 1.3166157894736923,
+      "runs": 9,
+      "matches": 822,
+      "checksum": 1355823215
+    },
+    {
+      "method": "jsonpath-plus",
+      "level": "4",
+      "ms": 6.437199999999962,
+      "min": 6.375,
+      "max": 7.362674999999967,
+      "runs": 9,
+      "matches": 822,
+      "checksum": 1355823215
+    },
+    {
+      "method": "jmespath",
+      "level": "4",
+      "ms": 2.0583599999999933,
+      "min": 1.9989199999999983,
+      "max": 2.0822000000000003,
+      "runs": 9,
+      "matches": 822,
+      "checksum": 1355823215
+    },
+    {
+      "method": "sift",
+      "level": "4",
+      "ms": 4.8377999999999926,
+      "min": 4.562179999999989,
+      "max": 5.194059999999991,
+      "runs": 9,
+      "matches": 822,
+      "checksum": 1355823215
+    },
+    {
+      "method": "Array.prototype.filter",
+      "level": "5",
+      "ms": 0.20142395833333282,
+      "min": 0.19328750000000028,
+      "max": 0.24629895833333273,
+      "runs": 9,
+      "matches": 228,
+      "checksum": 440316466
+    },
+    {
+      "method": "json-array-filter",
+      "level": "5",
+      "ms": 1.4076428571428647,
+      "min": 1.1976857142857236,
+      "max": 4.935142857142864,
+      "runs": 9,
+      "matches": 228,
+      "checksum": 440316466
+    },
+    {
+      "method": "lodash, callback",
+      "level": "5",
+      "ms": 0.3200959459459473,
+      "min": 0.2716405405405407,
+      "max": 0.3832027027027023,
+      "runs": 9,
+      "matches": 228,
+      "checksum": 440316466
+    },
+    {
+      "method": "es-toolkit, callback",
+      "level": "5",
+      "ms": 0.2606234567901235,
+      "min": 0.19391604938271675,
+      "max": 0.39098395061728297,
+      "runs": 9,
+      "matches": 228,
+      "checksum": 440316466
+    },
+    {
+      "method": "underscore, callback",
+      "level": "5",
+      "ms": 0.2817075757575746,
+      "min": 0.26956818181818243,
+      "max": 0.32304090909091066,
+      "runs": 9,
+      "matches": 228,
+      "checksum": 440316466
+    },
+    {
+      "method": "remeda, callback",
+      "level": "5",
+      "ms": 0.28369852941176366,
+      "min": 0.2688705882352953,
+      "max": 0.29981911764705876,
+      "runs": 9,
+      "matches": 228,
+      "checksum": 440316466
+    },
+    {
+      "method": "ramda, callback",
+      "level": "5",
+      "ms": 0.26539886363636356,
+      "min": 0.24140795454545386,
+      "max": 0.3351420454545462,
+      "runs": 9,
+      "matches": 228,
+      "checksum": 440316466
+    },
+    {
+      "method": "lodash, matchers",
+      "level": "5",
+      "ms": 10.105749999999944,
+      "min": 8.857349999999997,
+      "max": 10.537399999999934,
+      "runs": 9,
+      "matches": 228,
+      "checksum": 440316466
+    },
+    {
+      "method": "es-toolkit, matchers",
+      "level": "5",
+      "ms": 8.35936666666665,
+      "min": 7.260933333333317,
+      "max": 10.008066666666688,
+      "runs": 9,
+      "matches": 228,
+      "checksum": 440316466
+    },
+    {
+      "method": "remeda, matchers",
+      "level": "5",
+      "ms": 2.459355555555577,
+      "min": 2.0502333333333302,
+      "max": 3.716533333333347,
+      "runs": 9,
+      "matches": 228,
+      "checksum": 440316466
+    },
+    {
+      "method": "ramda, matchers",
+      "level": "5",
+      "ms": 6.4313999999999965,
+      "min": 6.002625000000023,
+      "max": 7.17697499999997,
+      "runs": 9,
+      "matches": 228,
+      "checksum": 440316466
+    },
+    {
+      "method": "jsonpath-plus",
+      "level": "5",
+      "ms": 22.0454000000002,
+      "min": 21.322400000000016,
+      "max": 23.68170000000009,
+      "runs": 9,
+      "matches": 228,
+      "checksum": 440316466
+    },
+    {
+      "method": "jmespath",
+      "level": "5",
+      "ms": 7.735200000000002,
+      "min": 4.808766666666695,
+      "max": 8.492266666666714,
+      "runs": 9,
+      "matches": 228,
+      "checksum": 440316466
+    },
+    {
+      "method": "sift",
+      "level": "5",
+      "ms": 30.647699999999986,
+      "min": 25.16840000000002,
+      "max": 32.974699999999984,
+      "runs": 9,
+      "matches": 228,
+      "checksum": 440316466
+    },
+    {
+      "method": "Array.prototype.filter",
+      "level": "6",
+      "ms": 0.096044827586206,
+      "min": 0.09362167487684758,
+      "max": 0.11697881773398974,
+      "runs": 9,
+      "matches": 18,
+      "checksum": 816651012
+    },
+    {
+      "method": "json-array-filter",
+      "level": "6",
+      "ms": 0.4380395348837203,
+      "min": 0.4207930232558146,
+      "max": 0.5517976744186023,
+      "runs": 9,
+      "matches": 18,
+      "checksum": 816651012
+    },
+    {
+      "method": "lodash, callback",
+      "level": "6",
+      "ms": 0.08887230046948356,
+      "min": 0.08587183098591557,
+      "max": 0.0951835680751178,
+      "runs": 9,
+      "matches": 18,
+      "checksum": 816651012
+    },
+    {
+      "method": "es-toolkit, callback",
+      "level": "6",
+      "ms": 0.0470537974683544,
+      "min": 0.044332278481012226,
+      "max": 0.05730843881856527,
+      "runs": 9,
+      "matches": 18,
+      "checksum": 816651012
+    },
+    {
+      "method": "underscore, callback",
+      "level": "6",
+      "ms": 0.10548489583333402,
+      "min": 0.10217291666666621,
+      "max": 0.12092968750000033,
+      "runs": 9,
+      "matches": 18,
+      "checksum": 816651012
+    },
+    {
+      "method": "remeda, callback",
+      "level": "6",
+      "ms": 0.09136090909090884,
+      "min": 0.08878772727272752,
+      "max": 0.09794590909090899,
+      "runs": 9,
+      "matches": 18,
+      "checksum": 816651012
+    },
+    {
+      "method": "ramda, callback",
+      "level": "6",
+      "ms": 0.04173569979716021,
+      "min": 0.04138133874239364,
+      "max": 0.050119878296145885,
+      "runs": 9,
+      "matches": 18,
+      "checksum": 816651012
+    },
+    {
+      "method": "lodash, matchers",
+      "level": "6",
+      "ms": 0.8218666666666697,
+      "min": 0.8076166666666657,
+      "max": 0.8592999999999998,
+      "runs": 9,
+      "matches": 18,
+      "checksum": 816651012
+    },
+    {
+      "method": "es-toolkit, matchers",
+      "level": "6",
+      "ms": 1.8520599999999945,
+      "min": 1.8268100000000005,
+      "max": 1.8837999999999966,
+      "runs": 9,
+      "matches": 18,
+      "checksum": 816651012
+    },
+    {
+      "method": "remeda, matchers",
+      "level": "6",
+      "ms": 0.09401238095238114,
+      "min": 0.09300333333333345,
+      "max": 0.09651238095238103,
+      "runs": 9,
+      "matches": 18,
+      "checksum": 816651012
+    },
+    {
+      "method": "ramda, matchers",
+      "level": "6",
+      "ms": 0.3979577777777776,
+      "min": 0.38880888888888876,
+      "max": 0.4082755555555549,
+      "runs": 9,
+      "matches": 18,
+      "checksum": 816651012
+    },
+    {
+      "method": "jsonpath-plus",
+      "level": "6",
+      "ms": 2.9414714285714387,
+      "min": 2.9183428571428585,
+      "max": 3.8959285714285636,
+      "runs": 9,
+      "matches": 18,
+      "checksum": 816651012
+    },
+    {
+      "method": "jmespath",
+      "level": "6",
+      "ms": 0.7962565217391251,
+      "min": 0.7844086956521719,
+      "max": 0.8315043478260913,
+      "runs": 9,
+      "matches": 18,
+      "checksum": 816651012
+    },
+    {
+      "method": "sift",
+      "level": "6",
+      "ms": 0.6807666666666667,
+      "min": 0.6604066666666691,
+      "max": 0.7563166666666651,
+      "runs": 9,
+      "matches": 18,
+      "checksum": 816651012
+    },
+    {
+      "method": "Array.prototype.filter",
+      "level": "7",
+      "ms": 0.12675126582278412,
+      "min": 0.12297215189873449,
+      "max": 0.14651582278480935,
+      "runs": 9,
+      "matches": 9986,
+      "checksum": 1408150732
+    },
+    {
+      "method": "json-array-filter",
+      "level": "7",
+      "ms": 0.43616956521738914,
+      "min": 0.4276934782608696,
+      "max": 0.523082608695651,
+      "runs": 9,
+      "matches": 9986,
+      "checksum": 1408150732
+    },
+    {
+      "method": "lodash, callback",
+      "level": "7",
+      "ms": 0.11445149700598777,
+      "min": 0.11358023952095868,
+      "max": 0.1355730538922158,
+      "runs": 9,
+      "matches": 9986,
+      "checksum": 1408150732
+    },
+    {
+      "method": "es-toolkit, callback",
+      "level": "7",
+      "ms": 0.055839886039885926,
+      "min": 0.05419601139601129,
+      "max": 0.07222279202279226,
+      "runs": 9,
+      "matches": 9986,
+      "checksum": 1408150732
+    },
+    {
+      "method": "underscore, callback",
+      "level": "7",
+      "ms": 0.17652222222222308,
+      "min": 0.17329444444444497,
+      "max": 0.20721388888888884,
+      "runs": 9,
+      "matches": 9986,
+      "checksum": 1408150732
+    },
+    {
+      "method": "remeda, callback",
+      "level": "7",
+      "ms": 0.1293152317880789,
+      "min": 0.12748675496688733,
+      "max": 0.14255099337748373,
+      "runs": 9,
+      "matches": 9986,
+      "checksum": 1408150732
+    },
+    {
+      "method": "ramda, callback",
+      "level": "7",
+      "ms": 0.07241900000000025,
+      "min": 0.06405233333333324,
+      "max": 0.08840100000000006,
+      "runs": 9,
+      "matches": 9986,
+      "checksum": 1408150732
+    },
+    {
+      "method": "lodash, matchers",
+      "level": "7",
+      "ms": 0.927924999999999,
+      "min": 0.9189250000000015,
+      "max": 1.0022699999999987,
+      "runs": 9,
+      "matches": 9986,
+      "checksum": 1408150732
+    },
+    {
+      "method": "es-toolkit, matchers",
+      "level": "7",
+      "ms": 1.9009818181818074,
+      "min": 1.8597090909090845,
+      "max": 2.208536363636364,
+      "runs": 9,
+      "matches": 9986,
+      "checksum": 1408150732
+    },
+    {
+      "method": "remeda, matchers",
+      "level": "7",
+      "ms": 0.12674066666666703,
+      "min": 0.12547266666666626,
+      "max": 0.16532399999999978,
+      "runs": 9,
+      "matches": 9986,
+      "checksum": 1408150732
+    },
+    {
+      "method": "ramda, matchers",
+      "level": "7",
+      "ms": 0.43010869565217325,
+      "min": 0.4221347826086947,
+      "max": 0.5264652173913043,
+      "runs": 9,
+      "matches": 9986,
+      "checksum": 1408150732
+    },
+    {
+      "method": "jsonpath-plus",
+      "level": "7",
+      "ms": 4.5917000000000145,
+      "min": 4.424540000000002,
+      "max": 5.417240000000038,
+      "runs": 9,
+      "matches": 9986,
+      "checksum": 1408150732
+    },
+    {
+      "method": "jmespath",
+      "level": "7",
+      "ms": 0.9281761904761923,
+      "min": 0.9201714285714312,
+      "max": 0.9738952380952404,
+      "runs": 9,
+      "matches": 9986,
+      "checksum": 1408150732
+    },
+    {
+      "method": "sift",
+      "level": "7",
+      "ms": 0.7094857142857133,
+      "min": 0.6899428571428571,
+      "max": 0.794157142857143,
+      "runs": 9,
+      "matches": 9986,
+      "checksum": 1408150732
+    }
+  ]
+}

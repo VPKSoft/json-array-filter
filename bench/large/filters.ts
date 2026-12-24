@@ -311,10 +311,35 @@ export const levels: Record<string, Level> = {
                 ]),
             ]),
     },
+    // Levels 6 and 7 are the same filter with another limit, so only the number of matches differs.
+    "6": {
+        title: "One nested comparison that matches almost nothing",
+        conditions: 1,
+        ours: { profile: { address: { geo: { lat: { gt: 89.8 } } } } },
+        callback: (r) => r.profile.address.geo.lat > 89.8,
+        sift: { "profile.address.geo.lat": { $gt: 89.8 } },
+        jmespath: "[?profile.address.geo.lat>`89.8`]",
+        jsonpath: "$[?(@.profile.address.geo.lat > 89.8)]",
+        lodashStyle: (_) => _.flow(_.property("profile.address.geo.lat"), above(89.8)),
+        ramda: () => R.pathSatisfies(above(89.8), ["profile", "address", "geo", "lat"]) as Test,
+        remeda: () => on((r) => r.profile.address.geo.lat, above(89.8)),
+    },
+    "7": {
+        title: "One nested comparison that matches almost everything",
+        conditions: 1,
+        ours: { profile: { address: { geo: { lat: { gt: -89.8 } } } } },
+        callback: (r) => r.profile.address.geo.lat > -89.8,
+        sift: { "profile.address.geo.lat": { $gt: -89.8 } },
+        jmespath: "[?profile.address.geo.lat>`-89.8`]",
+        jsonpath: "$[?(@.profile.address.geo.lat > -89.8)]",
+        lodashStyle: (_) => _.flow(_.property("profile.address.geo.lat"), above(-89.8)),
+        ramda: () => R.pathSatisfies(above(-89.8), ["profile", "address", "geo", "lat"]) as Test,
+        remeda: () => on((r) => r.profile.address.geo.lat, above(-89.8)),
+    },
 };
 
 export const groups = {
-    base: "Reference",
+    base: "Plain JavaScript",
     callback: "Utility libraries with a handwritten callback",
     blocks: "Utility libraries with their own matchers and combinators",
     query: "Libraries where the filter is data or a query string",

@@ -6,34 +6,6 @@
     "memoryGB": 62,
     "node": "v26.13.0"
   },
-  "levels": {
-    "1": {
-      "title": "One equality",
-      "conditions": 1
-    },
-    "2": {
-      "title": "Boolean and a nested number range",
-      "conditions": 3
-    },
-    "3": {
-      "title": "List, text and fields up to three levels deep",
-      "conditions": 5
-    },
-    "4": {
-      "title": "Two alternatives with missing data, mixed types and an array",
-      "conditions": 5
-    },
-    "5": {
-      "title": "Four alternatives, most operators, fields up to four levels deep",
-      "conditions": 17
-    }
-  },
-  "groups": {
-    "base": "Reference",
-    "callback": "Utility libraries with a handwritten callback",
-    "blocks": "Utility libraries with their own matchers and combinators",
-    "query": "Libraries where the filter is data or a query string"
-  },
   "results": [
     {
       "method": "Array.prototype.filter",
@@ -815,7 +787,286 @@
       "matches": 257949,
       "checksum": 873729499,
       "group": "query"
+    },
+    {
+      "method": "Array.prototype.filter",
+      "level": "6",
+      "ms": 882.1705000000002,
+      "min": 774.351800000004,
+      "max": 1020.6869000000006,
+      "runs": 9,
+      "matches": 11072,
+      "checksum": 1699414509
+    },
+    {
+      "method": "json-array-filter",
+      "level": "6",
+      "ms": 1612.4298000000017,
+      "min": 1545.303600000003,
+      "max": 1831.1474999999991,
+      "runs": 7,
+      "matches": 11072,
+      "checksum": 1699414509
+    },
+    {
+      "method": "lodash, callback",
+      "level": "6",
+      "ms": 624.9357000000018,
+      "min": 610.5208999999995,
+      "max": 631.7147999999979,
+      "runs": 9,
+      "matches": 11072,
+      "checksum": 1699414509
+    },
+    {
+      "method": "es-toolkit, callback",
+      "level": "6",
+      "ms": 285.94810000000143,
+      "min": 270.6882000000005,
+      "max": 287.90499999999884,
+      "runs": 9,
+      "matches": 11072,
+      "checksum": 1699414509
+    },
+    {
+      "method": "underscore, callback",
+      "level": "6",
+      "ms": 384.1348999999973,
+      "min": 361.23199999999997,
+      "max": 402.0083999999988,
+      "runs": 9,
+      "matches": 11072,
+      "checksum": 1699414509
+    },
+    {
+      "method": "remeda, callback",
+      "level": "6",
+      "ms": 719.1052999999993,
+      "min": 698.8968999999997,
+      "max": 737.7900999999983,
+      "runs": 9,
+      "matches": 11072,
+      "checksum": 1699414509
+    },
+    {
+      "method": "ramda, callback",
+      "level": "6",
+      "ms": 300.40230000000156,
+      "min": 292.86009999999806,
+      "max": 307.88790000000154,
+      "runs": 9,
+      "matches": 11072,
+      "checksum": 1699414509
+    },
+    {
+      "method": "lodash, matchers",
+      "level": "6",
+      "ms": 2319.6461000000054,
+      "min": 2252.521099999998,
+      "max": 2534.8647999999957,
+      "runs": 5,
+      "matches": 11072,
+      "checksum": 1699414509
+    },
+    {
+      "method": "es-toolkit, matchers",
+      "level": "6",
+      "ms": 3923.301100000004,
+      "min": 3813.021700000001,
+      "max": 3936.6515,
+      "runs": 3,
+      "matches": 11072,
+      "checksum": 1699414509
+    },
+    {
+      "method": "remeda, matchers",
+      "level": "6",
+      "ms": 669.1502,
+      "min": 637.8273000000008,
+      "max": 863.8209999999999,
+      "runs": 9,
+      "matches": 11072,
+      "checksum": 1699414509
+    },
+    {
+      "method": "ramda, matchers",
+      "level": "6",
+      "ms": 2047.843200000003,
+      "min": 1624.234199999999,
+      "max": 2059.2720999999947,
+      "runs": 6,
+      "matches": 11072,
+      "checksum": 1699414509
+    },
+    {
+      "method": "jsonpath-plus",
+      "level": "6",
+      "ms": 4392.6744000000035,
+      "min": 4336.9619999999995,
+      "max": 4423.151100000003,
+      "runs": 3,
+      "matches": 11072,
+      "checksum": 1699414509
+    },
+    {
+      "method": "jmespath",
+      "level": "6",
+      "ms": 2238.8836999999985,
+      "min": 2202.0025000000023,
+      "max": 2276.444599999999,
+      "runs": 5,
+      "matches": 11072,
+      "checksum": 1699414509
+    },
+    {
+      "method": "sift",
+      "level": "6",
+      "ms": 1955.2335999999996,
+      "min": 1930.6751999999979,
+      "max": 1959.3422999999966,
+      "runs": 6,
+      "matches": 11072,
+      "checksum": 1699414509
+    },
+    {
+      "method": "Array.prototype.filter",
+      "level": "7",
+      "ms": 776.1445999999996,
+      "min": 750.9355000000032,
+      "max": 1302.3833000000013,
+      "runs": 9,
+      "matches": 9988968,
+      "checksum": 808598508
+    },
+    {
+      "method": "json-array-filter",
+      "level": "7",
+      "ms": 1776.8640999999989,
+      "min": 1738.1245999999992,
+      "max": 2063.7878999999994,
+      "runs": 6,
+      "matches": 9988968,
+      "checksum": 808598508
+    },
+    {
+      "method": "lodash, callback",
+      "level": "7",
+      "ms": 727.5493000000024,
+      "min": 714.2132999999994,
+      "max": 1187.4009000000005,
+      "runs": 9,
+      "matches": 9988968,
+      "checksum": 808598508
+    },
+    {
+      "method": "es-toolkit, callback",
+      "level": "7",
+      "ms": 424.21370000000024,
+      "min": 412.59310000000187,
+      "max": 928.3237000000008,
+      "runs": 9,
+      "matches": 9988968,
+      "checksum": 808598508
+    },
+    {
+      "method": "underscore, callback",
+      "level": "7",
+      "ms": 763.2794999999969,
+      "min": 756.9431999999979,
+      "max": 2050.6710999999996,
+      "runs": 9,
+      "matches": 9988968,
+      "checksum": 808598508
+    },
+    {
+      "method": "remeda, callback",
+      "level": "7",
+      "ms": 759.7518000000018,
+      "min": 747.6707999999999,
+      "max": 916.0419000000038,
+      "runs": 9,
+      "matches": 9988968,
+      "checksum": 808598508
+    },
+    {
+      "method": "ramda, callback",
+      "level": "7",
+      "ms": 510.4734000000026,
+      "min": 423.5194999999985,
+      "max": 968.3032999999996,
+      "runs": 9,
+      "matches": 9988968,
+      "checksum": 808598508
+    },
+    {
+      "method": "lodash, matchers",
+      "level": "7",
+      "ms": 2333.8214000000007,
+      "min": 2317.3847000000023,
+      "max": 2368.212300000003,
+      "runs": 5,
+      "matches": 9988968,
+      "checksum": 808598508
+    },
+    {
+      "method": "es-toolkit, matchers",
+      "level": "7",
+      "ms": 3835.2661000000007,
+      "min": 3780.5878999999986,
+      "max": 5047.402699999999,
+      "runs": 3,
+      "matches": 9988968,
+      "checksum": 808598508
+    },
+    {
+      "method": "remeda, matchers",
+      "level": "7",
+      "ms": 800.0619000000006,
+      "min": 716.9051,
+      "max": 1264.0909000000029,
+      "runs": 9,
+      "matches": 9988968,
+      "checksum": 808598508
+    },
+    {
+      "method": "ramda, matchers",
+      "level": "7",
+      "ms": 1718.4568,
+      "min": 1694.6755999999987,
+      "max": 2900.244400000003,
+      "runs": 6,
+      "matches": 9988968,
+      "checksum": 808598508
+    },
+    {
+      "method": "jsonpath-plus",
+      "level": "7",
+      "ms": 7425.0049,
+      "min": 7003.465699999993,
+      "max": 7873.117200000001,
+      "runs": 3,
+      "matches": 9988968,
+      "checksum": 808598508
+    },
+    {
+      "method": "jmespath",
+      "level": "7",
+      "ms": 2583.3777000000046,
+      "min": 2565.8295,
+      "max": 2589.603800000001,
+      "runs": 4,
+      "matches": 9988968,
+      "checksum": 808598508
+    },
+    {
+      "method": "sift",
+      "level": "7",
+      "ms": 2091.2037999999993,
+      "min": 2075.748800000001,
+      "max": 2143.3048999999955,
+      "runs": 5,
+      "matches": 9988968,
+      "checksum": 808598508
     }
-  ],
-  "failures": []
+  ]
 }
