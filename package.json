@@ -6,16 +6,30 @@
   "type": "module",
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
-  "files": ["dist/src"],
+  "files": [
+    "dist/src"
+  ],
   "scripts": {
     "build": "tsc",
     "test": "tsc && node --test dist/test/*.test.js",
-    "bench": "tsc && node dist/bench/bench.js"
+    "bench": "tsc && node dist/bench/bench.js",
+    "bench:large": "tsc && node dist/bench/large/run.js"
   },
   "devDependencies": {
+    "@types/jmespath": "0.15.2",
+    "@types/lodash": "4.17.28",
     "@types/node": "^22.0.0",
+    "@types/ramda": "0.32.0",
+    "@types/underscore": "1.13.0",
+    "es-toolkit": "1.54.0",
+    "jmespath": "0.16.0",
+    "jsonpath-plus": "11.3.0",
+    "lodash": "4.18.1",
     "mingo": "^7.2.8",
-    "sift": "^17.1.3",
-    "typescript": "^7.1.2"
+    "ramda": "0.33.0",
+    "remeda": "2.62.4",
+    "sift": "17.1.4",
+    "typescript": "^7.1.2",
+    "underscore": "1.13.9"
   }
 }

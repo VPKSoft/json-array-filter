@@ -1,0 +1,821 @@
+{
+  "date": "2026-12-24",
+  "rows": 10000000,
+  "machine": {
+    "cpu": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "memoryGB": 62,
+    "node": "v26.13.0"
+  },
+  "levels": {
+    "1": {
+      "title": "One equality",
+      "conditions": 1
+    },
+    "2": {
+      "title": "Boolean and a nested number range",
+      "conditions": 3
+    },
+    "3": {
+      "title": "List, text and fields up to three levels deep",
+      "conditions": 5
+    },
+    "4": {
+      "title": "Two alternatives with missing data, mixed types and an array",
+      "conditions": 5
+    },
+    "5": {
+      "title": "Four alternatives, most operators, fields up to four levels deep",
+      "conditions": 17
+    }
+  },
+  "groups": {
+    "base": "Reference",
+    "callback": "Utility libraries with a handwritten callback",
+    "blocks": "Utility libraries with their own matchers and combinators",
+    "query": "Libraries where the filter is data or a query string"
+  },
+  "results": [
+    {
+      "method": "Array.prototype.filter",
+      "level": "1",
+      "ms": 91.44339999999647,
+      "min": 87.92039999999906,
+      "max": 103.40120000000024,
+      "runs": 9,
+      "matches": 2000271,
+      "checksum": 1943827987,
+      "group": "base"
+    },
+    {
+      "method": "json-array-filter",
+      "level": "1",
+      "ms": 61.98110000000088,
+      "min": 55.48570000000109,
+      "max": 65.08199999999852,
+      "runs": 9,
+      "matches": 2000271,
+      "checksum": 1943827987,
+      "group": "query"
+    },
+    {
+      "method": "lodash, callback",
+      "level": "1",
+      "ms": 89.0622000000003,
+      "min": 80.77189999999973,
+      "max": 95.28939999999784,
+      "runs": 9,
+      "matches": 2000271,
+      "checksum": 1943827987,
+      "group": "callback"
+    },
+    {
+      "method": "es-toolkit, callback",
+      "level": "1",
+      "ms": 60.619200000001,
+      "min": 57.84820000000036,
+      "max": 67.60399999999936,
+      "runs": 9,
+      "matches": 2000271,
+      "checksum": 1943827987,
+      "group": "callback"
+    },
+    {
+      "method": "underscore, callback",
+      "level": "1",
+      "ms": 83.99490000000151,
+      "min": 80.27319999999963,
+      "max": 91.04680000000008,
+      "runs": 9,
+      "matches": 2000271,
+      "checksum": 1943827987,
+      "group": "callback"
+    },
+    {
+      "method": "remeda, callback",
+      "level": "1",
+      "ms": 112.6326999999983,
+      "min": 90.02860000000146,
+      "max": 247.54390000000058,
+      "runs": 9,
+      "matches": 2000271,
+      "checksum": 1943827987,
+      "group": "callback"
+    },
+    {
+      "method": "ramda, callback",
+      "level": "1",
+      "ms": 61.36029999999664,
+      "min": 58.56670000000304,
+      "max": 184.97509999999966,
+      "runs": 9,
+      "matches": 2000271,
+      "checksum": 1943827987,
+      "group": "callback"
+    },
+    {
+      "method": "lodash, matchers",
+      "level": "1",
+      "ms": 91.86469999999827,
+      "min": 90.54599999999846,
+      "max": 107.27760000000126,
+      "runs": 9,
+      "matches": 2000271,
+      "checksum": 1943827987,
+      "group": "blocks"
+    },
+    {
+      "method": "es-toolkit, matchers",
+      "level": "1",
+      "ms": 710.107,
+      "min": 707.4991999999984,
+      "max": 1814.477799999997,
+      "runs": 9,
+      "matches": 2000271,
+      "checksum": 1943827987,
+      "group": "blocks"
+    },
+    {
+      "method": "underscore, matchers",
+      "level": "1",
+      "ms": 186.066899999998,
+      "min": 180.4360000000015,
+      "max": 205.88660000000164,
+      "runs": 9,
+      "matches": 2000271,
+      "checksum": 1943827987,
+      "group": "blocks"
+    },
+    {
+      "method": "remeda, matchers",
+      "level": "1",
+      "ms": 607.7307999999975,
+      "min": 586.7661000000007,
+      "max": 687.7042000000001,
+      "runs": 9,
+      "matches": 2000271,
+      "checksum": 1943827987,
+      "group": "blocks"
+    },
+    {
+      "method": "ramda, matchers",
+      "level": "1",
+      "ms": 515.0175999999992,
+      "min": 508.8849000000009,
+      "max": 526.258600000001,
+      "runs": 9,
+      "matches": 2000271,
+      "checksum": 1943827987,
+      "group": "blocks"
+    },
+    {
+      "method": "jsonpath-plus",
+      "level": "1",
+      "ms": 2890.695000000007,
+      "min": 2873.253199999999,
+      "max": 2946.6078999999954,
+      "runs": 4,
+      "matches": 2000271,
+      "checksum": 1943827987,
+      "group": "query"
+    },
+    {
+      "method": "jmespath",
+      "level": "1",
+      "ms": 442.6758000000009,
+      "min": 432.21919999999955,
+      "max": 461.71630000000005,
+      "runs": 9,
+      "matches": 2000271,
+      "checksum": 1943827987,
+      "group": "query"
+    },
+    {
+      "method": "sift",
+      "level": "1",
+      "ms": 428.4685000000027,
+      "min": 403.5590999999986,
+      "max": 2836.0614000000023,
+      "runs": 9,
+      "matches": 2000271,
+      "checksum": 1943827987,
+      "group": "query"
+    },
+    {
+      "method": "Array.prototype.filter",
+      "level": "2",
+      "ms": 356.78429999999935,
+      "min": 330.4884999999995,
+      "max": 504.8022999999994,
+      "runs": 9,
+      "matches": 714523,
+      "checksum": 26838805,
+      "group": "base"
+    },
+    {
+      "method": "json-array-filter",
+      "level": "2",
+      "ms": 784.3603000000003,
+      "min": 769.7204999999994,
+      "max": 1054.849900000001,
+      "runs": 9,
+      "matches": 714523,
+      "checksum": 26838805,
+      "group": "query"
+    },
+    {
+      "method": "lodash, callback",
+      "level": "2",
+      "ms": 302.7476999999999,
+      "min": 295.3726000000024,
+      "max": 443.77800000000207,
+      "runs": 9,
+      "matches": 714523,
+      "checksum": 26838805,
+      "group": "callback"
+    },
+    {
+      "method": "es-toolkit, callback",
+      "level": "2",
+      "ms": 150.29290000000037,
+      "min": 144.56010000000242,
+      "max": 161.55349999999817,
+      "runs": 9,
+      "matches": 714523,
+      "checksum": 26838805,
+      "group": "callback"
+    },
+    {
+      "method": "underscore, callback",
+      "level": "2",
+      "ms": 197.28759999999966,
+      "min": 193.85599999999977,
+      "max": 213.47710000000006,
+      "runs": 9,
+      "matches": 714523,
+      "checksum": 26838805,
+      "group": "callback"
+    },
+    {
+      "method": "remeda, callback",
+      "level": "2",
+      "ms": 336.4491999999991,
+      "min": 332.3840999999993,
+      "max": 495.1241000000009,
+      "runs": 9,
+      "matches": 714523,
+      "checksum": 26838805,
+      "group": "callback"
+    },
+    {
+      "method": "ramda, callback",
+      "level": "2",
+      "ms": 144.42559999999867,
+      "min": 140.97070000000167,
+      "max": 156.79599999999846,
+      "runs": 9,
+      "matches": 714523,
+      "checksum": 26838805,
+      "group": "callback"
+    },
+    {
+      "method": "lodash, matchers",
+      "level": "2",
+      "ms": 1291.2554000000018,
+      "min": 1282.1812999999966,
+      "max": 1306.1891000000032,
+      "runs": 8,
+      "matches": 714523,
+      "checksum": 26838805,
+      "group": "blocks"
+    },
+    {
+      "method": "es-toolkit, matchers",
+      "level": "2",
+      "ms": 2194.620200000005,
+      "min": 2188.8055999999997,
+      "max": 2239.274399999995,
+      "runs": 5,
+      "matches": 714523,
+      "checksum": 26838805,
+      "group": "blocks"
+    },
+    {
+      "method": "remeda, matchers",
+      "level": "2",
+      "ms": 1210.7073999999993,
+      "min": 1186.4546000000046,
+      "max": 1223.2178000000022,
+      "runs": 9,
+      "matches": 714523,
+      "checksum": 26838805,
+      "group": "blocks"
+    },
+    {
+      "method": "ramda, matchers",
+      "level": "2",
+      "ms": 1314.0944999999992,
+      "min": 1298.0359000000026,
+      "max": 1352.4353999999985,
+      "runs": 8,
+      "matches": 714523,
+      "checksum": 26838805,
+      "group": "blocks"
+    },
+    {
+      "method": "jsonpath-plus",
+      "level": "2",
+      "ms": 4937.269899999999,
+      "min": 4908.5151000000005,
+      "max": 4980.954900000004,
+      "runs": 3,
+      "matches": 714523,
+      "checksum": 26838805,
+      "group": "query"
+    },
+    {
+      "method": "jmespath",
+      "level": "2",
+      "ms": 1529.8894999999975,
+      "min": 1513.541600000004,
+      "max": 1562.5651999999973,
+      "runs": 7,
+      "matches": 714523,
+      "checksum": 26838805,
+      "group": "query"
+    },
+    {
+      "method": "sift",
+      "level": "2",
+      "ms": 2060.6324000000022,
+      "min": 2041.2609999999986,
+      "max": 2609.1428000000014,
+      "runs": 5,
+      "matches": 714523,
+      "checksum": 26838805,
+      "group": "query"
+    },
+    {
+      "method": "Array.prototype.filter",
+      "level": "3",
+      "ms": 561.1215000000011,
+      "min": 554.2648000000008,
+      "max": 567.0362999999998,
+      "runs": 9,
+      "matches": 221541,
+      "checksum": 789706222,
+      "group": "base"
+    },
+    {
+      "method": "json-array-filter",
+      "level": "3",
+      "ms": 1031.9121999999988,
+      "min": 1026.502800000002,
+      "max": 1048.0328000000009,
+      "runs": 9,
+      "matches": 221541,
+      "checksum": 789706222,
+      "group": "query"
+    },
+    {
+      "method": "lodash, callback",
+      "level": "3",
+      "ms": 550.8852999999981,
+      "min": 543.2637000000032,
+      "max": 554.6148999999969,
+      "runs": 9,
+      "matches": 221541,
+      "checksum": 789706222,
+      "group": "callback"
+    },
+    {
+      "method": "es-toolkit, callback",
+      "level": "3",
+      "ms": 295.2479999999996,
+      "min": 284.21800000000076,
+      "max": 482.7524999999987,
+      "runs": 9,
+      "matches": 221541,
+      "checksum": 789706222,
+      "group": "callback"
+    },
+    {
+      "method": "underscore, callback",
+      "level": "3",
+      "ms": 389.0704000000005,
+      "min": 379.9443999999967,
+      "max": 514.3517000000029,
+      "runs": 9,
+      "matches": 221541,
+      "checksum": 789706222,
+      "group": "callback"
+    },
+    {
+      "method": "remeda, callback",
+      "level": "3",
+      "ms": 578.4658999999992,
+      "min": 564.1352999999981,
+      "max": 591.4959999999992,
+      "runs": 9,
+      "matches": 221541,
+      "checksum": 789706222,
+      "group": "callback"
+    },
+    {
+      "method": "ramda, callback",
+      "level": "3",
+      "ms": 296.21169999999984,
+      "min": 288.15999999999985,
+      "max": 478.0641999999971,
+      "runs": 9,
+      "matches": 221541,
+      "checksum": 789706222,
+      "group": "callback"
+    },
+    {
+      "method": "lodash, matchers",
+      "level": "3",
+      "ms": 3410.3842000000004,
+      "min": 3393.2764000000025,
+      "max": 3447.3489000000045,
+      "runs": 3,
+      "matches": 221541,
+      "checksum": 789706222,
+      "group": "blocks"
+    },
+    {
+      "method": "es-toolkit, matchers",
+      "level": "3",
+      "ms": 2292.2978000000003,
+      "min": 2266.366200000004,
+      "max": 2311.699099999998,
+      "runs": 5,
+      "matches": 221541,
+      "checksum": 789706222,
+      "group": "blocks"
+    },
+    {
+      "method": "remeda, matchers",
+      "level": "3",
+      "ms": 1493.6147999999957,
+      "min": 1481.8738999999987,
+      "max": 1518.746500000001,
+      "runs": 7,
+      "matches": 221541,
+      "checksum": 789706222,
+      "group": "blocks"
+    },
+    {
+      "method": "ramda, matchers",
+      "level": "3",
+      "ms": 1575.495500000001,
+      "min": 1534.359199999999,
+      "max": 1596.6106,
+      "runs": 7,
+      "matches": 221541,
+      "checksum": 789706222,
+      "group": "blocks"
+    },
+    {
+      "method": "jsonpath-plus",
+      "level": "3",
+      "ms": 6835.425000000003,
+      "min": 6823.3462,
+      "max": 6920.659,
+      "runs": 3,
+      "matches": 221541,
+      "checksum": 789706222,
+      "group": "query"
+    },
+    {
+      "method": "jmespath",
+      "level": "3",
+      "ms": 2464.547399999996,
+      "min": 2422.335500000001,
+      "max": 2478.5835000000006,
+      "runs": 5,
+      "matches": 221541,
+      "checksum": 789706222,
+      "group": "query"
+    },
+    {
+      "method": "sift",
+      "level": "3",
+      "ms": 4115.657199999998,
+      "min": 4104.251400000001,
+      "max": 4157.203200000004,
+      "runs": 3,
+      "matches": 221541,
+      "checksum": 789706222,
+      "group": "query"
+    },
+    {
+      "method": "Array.prototype.filter",
+      "level": "4",
+      "ms": 536.4099999999999,
+      "min": 526.2728999999999,
+      "max": 554.3594999999987,
+      "runs": 9,
+      "matches": 809846,
+      "checksum": 141505018,
+      "group": "base"
+    },
+    {
+      "method": "json-array-filter",
+      "level": "4",
+      "ms": 942.8151999999973,
+      "min": 932.0259000000005,
+      "max": 1338.425800000001,
+      "runs": 9,
+      "matches": 809846,
+      "checksum": 141505018,
+      "group": "query"
+    },
+    {
+      "method": "lodash, callback",
+      "level": "4",
+      "ms": 526.5374000000011,
+      "min": 509.70390000000043,
+      "max": 760.0943999999981,
+      "runs": 9,
+      "matches": 809846,
+      "checksum": 141505018,
+      "group": "callback"
+    },
+    {
+      "method": "es-toolkit, callback",
+      "level": "4",
+      "ms": 403.83970000000045,
+      "min": 377.91439999999784,
+      "max": 649.7347999999984,
+      "runs": 9,
+      "matches": 809846,
+      "checksum": 141505018,
+      "group": "callback"
+    },
+    {
+      "method": "underscore, callback",
+      "level": "4",
+      "ms": 461.48179999999775,
+      "min": 440.25940000000264,
+      "max": 677.6636999999973,
+      "runs": 9,
+      "matches": 809846,
+      "checksum": 141505018,
+      "group": "callback"
+    },
+    {
+      "method": "remeda, callback",
+      "level": "4",
+      "ms": 536.0404000000017,
+      "min": 521.0413000000008,
+      "max": 546.8656999999985,
+      "runs": 9,
+      "matches": 809846,
+      "checksum": 141505018,
+      "group": "callback"
+    },
+    {
+      "method": "ramda, callback",
+      "level": "4",
+      "ms": 390.5188999999991,
+      "min": 381.5688999999984,
+      "max": 404.7034999999996,
+      "runs": 9,
+      "matches": 809846,
+      "checksum": 141505018,
+      "group": "callback"
+    },
+    {
+      "method": "lodash, matchers",
+      "level": "4",
+      "ms": 4041.7953999999954,
+      "min": 4027.3413,
+      "max": 4093.4680000000008,
+      "runs": 3,
+      "matches": 809846,
+      "checksum": 141505018,
+      "group": "blocks"
+    },
+    {
+      "method": "es-toolkit, matchers",
+      "level": "4",
+      "ms": 3063.3328000000038,
+      "min": 3023.9699000000037,
+      "max": 3063.823599999996,
+      "runs": 4,
+      "matches": 809846,
+      "checksum": 141505018,
+      "group": "blocks"
+    },
+    {
+      "method": "remeda, matchers",
+      "level": "4",
+      "ms": 1222.7183000000005,
+      "min": 1212.0207999999984,
+      "max": 1239.4622999999992,
+      "runs": 9,
+      "matches": 809846,
+      "checksum": 141505018,
+      "group": "blocks"
+    },
+    {
+      "method": "ramda, matchers",
+      "level": "4",
+      "ms": 1980.563100000003,
+      "min": 1935.2736000000004,
+      "max": 1992.571100000001,
+      "runs": 6,
+      "matches": 809846,
+      "checksum": 141505018,
+      "group": "blocks"
+    },
+    {
+      "method": "jsonpath-plus",
+      "level": "4",
+      "ms": 9038.606700000004,
+      "min": 8993.6722,
+      "max": 9051.449999999997,
+      "runs": 3,
+      "matches": 809846,
+      "checksum": 141505018,
+      "group": "query"
+    },
+    {
+      "method": "jmespath",
+      "level": "4",
+      "ms": 3113.758099999999,
+      "min": 3009.8488999999972,
+      "max": 3151.008099999999,
+      "runs": 4,
+      "matches": 809846,
+      "checksum": 141505018,
+      "group": "query"
+    },
+    {
+      "method": "sift",
+      "level": "4",
+      "ms": 5491.916499999999,
+      "min": 5473.065300000002,
+      "max": 5503.216199999999,
+      "runs": 3,
+      "matches": 809846,
+      "checksum": 141505018,
+      "group": "query"
+    },
+    {
+      "method": "Array.prototype.filter",
+      "level": "5",
+      "ms": 695.1159999999982,
+      "min": 682.7720000000008,
+      "max": 993.1792999999998,
+      "runs": 9,
+      "matches": 257949,
+      "checksum": 873729499,
+      "group": "base"
+    },
+    {
+      "method": "json-array-filter",
+      "level": "5",
+      "ms": 1896.9645999999993,
+      "min": 1885.9230000000025,
+      "max": 2546.2436000000016,
+      "runs": 5,
+      "matches": 257949,
+      "checksum": 873729499,
+      "group": "query"
+    },
+    {
+      "method": "lodash, callback",
+      "level": "5",
+      "ms": 694.1057000000001,
+      "min": 675.1546999999991,
+      "max": 841.3106999999982,
+      "runs": 9,
+      "matches": 257949,
+      "checksum": 873729499,
+      "group": "callback"
+    },
+    {
+      "method": "es-toolkit, callback",
+      "level": "5",
+      "ms": 644.9376000000011,
+      "min": 574.4939999999988,
+      "max": 826.2933000000012,
+      "runs": 9,
+      "matches": 257949,
+      "checksum": 873729499,
+      "group": "callback"
+    },
+    {
+      "method": "underscore, callback",
+      "level": "5",
+      "ms": 648.4275000000016,
+      "min": 631.3135000000002,
+      "max": 681.945300000003,
+      "runs": 9,
+      "matches": 257949,
+      "checksum": 873729499,
+      "group": "callback"
+    },
+    {
+      "method": "remeda, callback",
+      "level": "5",
+      "ms": 706.2836000000025,
+      "min": 683.6716000000015,
+      "max": 725.6906999999992,
+      "runs": 9,
+      "matches": 257949,
+      "checksum": 873729499,
+      "group": "callback"
+    },
+    {
+      "method": "ramda, callback",
+      "level": "5",
+      "ms": 666.3132000000005,
+      "min": 601.4684000000016,
+      "max": 731.9675000000025,
+      "runs": 9,
+      "matches": 257949,
+      "checksum": 873729499,
+      "group": "callback"
+    },
+    {
+      "method": "lodash, matchers",
+      "level": "5",
+      "ms": 7853.101800000004,
+      "min": 7832.8727,
+      "max": 7878.088899999995,
+      "runs": 3,
+      "matches": 257949,
+      "checksum": 873729499,
+      "group": "blocks"
+    },
+    {
+      "method": "es-toolkit, matchers",
+      "level": "5",
+      "ms": 7406.371599999999,
+      "min": 7355.524900000004,
+      "max": 7485.614100000006,
+      "runs": 3,
+      "matches": 257949,
+      "checksum": 873729499,
+      "group": "blocks"
+    },
+    {
+      "method": "remeda, matchers",
+      "level": "5",
+      "ms": 2439.654300000002,
+      "min": 2425.0478999999978,
+      "max": 2493.2551999999996,
+      "runs": 5,
+      "matches": 257949,
+      "checksum": 873729499,
+      "group": "blocks"
+    },
+    {
+      "method": "ramda, matchers",
+      "level": "5",
+      "ms": 5109.591799999998,
+      "min": 5006.108399999997,
+      "max": 5247.040099999998,
+      "runs": 3,
+      "matches": 257949,
+      "checksum": 873729499,
+      "group": "blocks"
+    },
+    {
+      "method": "jsonpath-plus",
+      "level": "5",
+      "ms": 15935.029600000009,
+      "min": 15929.906500000005,
+      "max": 16067.7664,
+      "runs": 3,
+      "matches": 257949,
+      "checksum": 873729499,
+      "group": "query"
+    },
+    {
+      "method": "jmespath",
+      "level": "5",
+      "ms": 5819.8145,
+      "min": 5806.901899999997,
+      "max": 5909.2571000000025,
+      "runs": 3,
+      "matches": 257949,
+      "checksum": 873729499,
+      "group": "query"
+    },
+    {
+      "method": "sift",
+      "level": "5",
+      "ms": 20525.011899999998,
+      "min": 20524.755399999995,
+      "max": 20584.175799999997,
+      "runs": 3,
+      "matches": 257949,
+      "checksum": 873729499,
+      "group": "query"
+    }
+  ],
+  "failures": []
+}
