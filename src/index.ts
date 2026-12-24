@@ -138,13 +138,31 @@ function chain(parts: readonly unknown[], path: string): Test {
     return any(groups.map(all));
 }
 
-function field(key: string, test: Test): Test {
-    return (v) => test(v == null ? undefined : v[key]);
+// Reads a whole path in one closure. Calling one closure per level is much slower, because V8 then
+// sees every key of the filter at the same property access and cannot optimize it for one of them.
+function field(path: readonly string[], test: Test): Test {
+    const [a, b, c, d] = path as [string, string, string, string];
+    switch (path.length) {
+        case 1:
+            return (v) => test(v?.[a]);
+        case 2:
+            return (v) => test(v?.[a]?.[b]);
+        case 3:
+            return (v) => test(v?.[a]?.[b]?.[c]);
+        case 4:
+            return (v) => test(v?.[a]?.[b]?.[c]?.[d]);
+        default: {
+            const rest = field(path.slice(4), test);
+            return (v) => rest(v?.[a]?.[b]?.[c]?.[d]);
+        }
+    }
 }
 
-function condition(expression: unknown, path: string): Test {
-    if (isPrimitive(expression)) return eq(expression);
-    if (Array.isArray(expression)) return chain(expression, path);
+/** `keys` are the fields above this expression that have not been read yet. */
+function condition(expression: unknown, path: string, keys: readonly string[] = []): Test {
+    const read = (test: Test) => (keys.length ? field(keys, test) : test);
+    if (isPrimitive(expression)) return read(eq(expression));
+    if (Array.isArray(expression)) return read(chain(expression, path));
     if (typeof expression !== "object") {
         throw new FilterExpressionError(`Unexpected ${typeof expression}`, path);
     }
@@ -158,11 +176,18 @@ function condition(expression: unknown, path: string): Test {
     if (operatorCount > 0 && operatorCount < entries.length) {
         throw new FilterExpressionError("Operators and field names cannot be mixed in one object", path);
     }
-    return all(
-        entries.map(([key, operand]) => {
-            const at = `${path}.${key}`;
-            return operatorCount > 0 ? operators.get(key)!(operand, at) : field(key, condition(operand, at));
-        }),
+    // A lone nested field extends the path. Several fields share the part read so far.
+    if (operatorCount === 0 && entries.length === 1) {
+        const [key, operand] = entries[0]!;
+        return condition(operand, `${path}.${key}`, [...keys, key]);
+    }
+    return read(
+        all(
+            entries.map(([key, operand]) => {
+                const at = `${path}.${key}`;
+                return operatorCount > 0 ? operators.get(key)!(operand, at) : condition(operand, at, [key]);
+            }),
+        ),
     );
 }
 

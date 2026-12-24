@@ -4,9 +4,9 @@ Filters 10,000, 100,000, 1 million and 10 million objects at seven levels of dif
 
 ## What the results show
 
-- Against libraries where the filter is data (jsonpath-plus, jmespath and sift), this library is the fastest in every case. The margin is small, at 1 million objects almost nothing, when the filter is a single comparison on a deeply nested field (levels 6 and 7).
-- Against the matchers of the utility libraries, it is the fastest on levels 1 to 5. On levels 6 and 7 Remeda takes 0.2 to 0.5 times as long and Ramda about the same time. Remeda has no path matchers, so nested fields are read with small handwritten functions, which helps its times.
-- A handwritten callback is faster on every level except the first.
+- This library is the fastest in every case among the libraries where the filter is data (jsonpath-plus, jmespath and sift) and among the matchers of the utility libraries. Remeda's matchers come closest on levels 4 and 5. Remeda has no path matchers, so nested fields are read with small handwritten functions, which helps its times.
+- When every condition is on the same field or few fields (levels 1, 2, 6 and 7), it is also faster than `Array.prototype.filter` with a handwritten callback. The callback is 1.6 to 6 times faster on levels 3 to 5, which use many different fields.
+- es-toolkit and Ramda with a handwritten callback are about as fast or faster on every level.
 - The size matters: with 10 million objects, which are much larger than the processor's cache, the relative differences between the methods are mostly smaller than with 10,000 or 100,000.
 
 ## Libraries
@@ -32,7 +32,7 @@ Left out although they have more downloads than some of these: lodash-es (the sa
 - Levels 6 and 7 are the same filter with another limit, so only the number of matches differs: about 0.1 % and 99.9 %.
 - No filter looks inside the array of objects, because this library does not support that.
 - "Matchers" means functions such as `_.overEvery`, `_.matches` and `_.conforms` in lodash, or `R.where` and `R.allPass` in Ramda. Underscore only matches top-level values, so it has just level 1.
-- Every method, level and size runs in a process of its own: 15 warm-up runs on up to 100,000 rows, one on all rows, then 3 to 9 timed runs. Up to 1 million rows there is another half second of warm-up, and each timing repeats the filter until it takes about 20 ms. Real programs that use many different filters in one process can be slower.
+- Every method, level and size runs in a process of its own: 15 warm-up runs on up to 100,000 rows, one on all rows, then 3 to 9 timed runs. Up to 1 million rows there is another half second of warm-up, and each timing repeats the filter until it takes about 20 ms. Real programs that use many different filters in one process can be slower. When all seven filters were first run in one process on 100,000 objects, this library took about 2 ms instead of 1 to 1.5 ms on levels 6 and 7, and 3.5 ms instead of 0.7 ms on level 2.
 - jsonpath-plus uses its default "safe" evaluation. jsonpath-plus and jmespath parse their query on every call, which is included in the times.
 
 ## Commands

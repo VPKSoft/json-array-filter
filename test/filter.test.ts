@@ -118,3 +118,18 @@ test("the types catch mistakes", () => {
         compile<Person>({ address: { town: "x" } });
     });
 });
+
+test("deep paths of every length", () => {
+    type Deep = { v?: number; a?: { v?: number; b?: { v?: number; c?: { v?: number; d?: { v?: number; e?: { v?: number } | null } } } } | null };
+    const full: Deep = { v: 1, a: { v: 1, b: { v: 1, c: { v: 1, d: { v: 1, e: { v: 1 } } } } } };
+    const cut: Deep[] = [{}, { a: null }, { a: {} }, { a: { b: {} } }, { a: { b: { c: {} } } }, { a: { b: { c: { d: {} } } } }, { a: { b: { c: { d: { e: null } } } } }];
+    const wrap = (condition: object, depth: number) =>
+        ["a", "b", "c", "d", "e"].slice(0, depth).reduceRight<object>((inner, key) => ({ [key]: inner }), condition) as Expression<Deep>;
+    for (let depth = 0; depth <= 5; depth++) {
+        assert.deepEqual(filter([full, ...cut], wrap({ v: 1 }, depth)), [full]);
+        assert.deepEqual(filter([full, ...cut], wrap({ v: { gt: 1 } }, depth)), []);
+        assert.deepEqual(filter([full, ...cut], wrap({ v: null }, depth)), cut);
+        assert.equal(filter([full, ...cut], wrap({}, depth)).length, 8);
+    }
+    assert.throws(() => compile(wrap({ v: { gt: null } }, 5) as Expression<unknown>), { path: "expression.a.b.c.d.e.v.gt" });
+});
