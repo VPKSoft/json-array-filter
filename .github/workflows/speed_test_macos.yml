@@ -1,0 +1,65 @@
+# The macOS part of the speed test, started by speed_test.yml. It is a run of its own, because a job that
+# gets no runner always marks its whole run as failed, also with continue-on-error.
+# All sizes are in one job, so that only one macOS runner is needed.
+
+name: Speed test on macOS
+run-name: Speed test on macOS for ${{ inputs.sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: The commit to test
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  speed:
+    name: macos-latest
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+
+      - run: npm ci
+      - run: npm run build
+
+      # The committed results are from another computer and would be mixed with the new ones
+      - name: Remove the committed results
+        run: rm -r bench/large/results bench/large/results.md
+
+      - name: Run the speed test
+        run: |
+          failed=0
+          for rows in 10000 100000 1000000; do
+            node bench/large/run.mts "$rows" || failed=1
+          done
+          exit "$failed"
+
+      - name: Show the results on the summary page
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f bench/large/results.md ]; then
+            { echo "# macos-latest"; tail -n +2 bench/large/results.md; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload the results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: speed-macos-latest
+          path: |
+            bench/large/results
+            bench/large/results.md

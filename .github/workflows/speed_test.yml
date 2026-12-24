@@ -1,5 +1,5 @@
 # Compares this library with the other libraries on Windows, Linux and macOS. The result tables are on
-# the summary page of the run. The runners are shared and their speed varies, so times never fail the
+# the summary page of the run, and it links to the macOS run. The runners are shared and their speed varies, so times never fail the
 # run. It fails when a method crashes or the methods return different rows.
 # 10 million objects need more memory than the runners have, so that size is only run by hand.
 
@@ -30,13 +30,10 @@ jobs:
     name: ${{ matrix.os }}, ${{ matrix.rows }} objects
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
-    # GitHub sometimes has no macOS runner available in time. The "Result" job below tells that apart
-    # from a real macOS failure.
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         rows: [10000, 100000, 1000000]
     steps:
       - name: Checkout repository
@@ -75,31 +72,41 @@ jobs:
             bench/large/results
             bench/large/results.md
 
-  result:
-    name: Result
-    needs: speed
-    if: ${{ always() }}
+  macos:
+    name: macos-latest
+    # Pull requests from forks may not start workflows
+    if: ${{ !github.event.pull_request.head.repo.fork }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 180
     permissions:
-      actions: read
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      # A macOS job that never got a runner has no runner name and is ignored with a warning
-      - name: Fail on every failure except a missing macOS runner
-        env:
-          GH_TOKEN: ${{ github.token }}
+      # GitHub sometimes has no macOS runner available in time. Such a job has no runner name. It is
+      # ignored with a warning, and its empty run is deleted. Every other macOS failure fails this job.
+      - name: Run the speed test on macOS
         run: |
-          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
-            --jq '.jobs[] | select(.name != "Result") | [.name, .conclusion, .runner_name // ""] | join("|")' > jobs.txt
-          failed=0
-          while IFS='|' read -r name conclusion runner; do
-            if [ "$conclusion" = "success" ]; then
-              echo "$name: success"
-            elif [[ "$name" == macos-* && -z "$runner" ]]; then
-              echo "::warning::$name: ignored, because GitHub did not provide a macOS runner"
-            else
-              echo "::error::$name: $conclusion"
-              failed=1
-            fi
-          done < jobs.txt
-          exit "$failed"
+          url=$(gh workflow run speed_test_macos.yml --ref "${{ github.event.repository.default_branch }}" -f sha="$GITHUB_SHA")
+          id=${url##*/}
+          if ! [[ "$id" =~ ^[0-9]+$ ]]; then
+            echo "::error::The macOS run did not start: $url"
+            exit 1
+          fi
+          echo "$url"
+          echo "[macOS results]($url)" >> "$GITHUB_STEP_SUMMARY"
+          until [ "$(gh run view "$id" --json status --jq .status || true)" = "completed" ]; do sleep 30; done
+          result=$(gh api "repos/$GH_REPO/actions/runs/$id/jobs" --jq '.jobs[0] | [.conclusion, .runner_name // ""] | join("|")')
+          case "$result" in
+            "success|"*) ;;
+            "cancelled|" | "failure|")
+              echo "::warning::Ignored macOS, because GitHub did not provide a macOS runner"
+              echo "Ignored, because GitHub did not provide a macOS runner." >> "$GITHUB_STEP_SUMMARY"
+              gh run delete "$id"
+              ;;
+            *)
+              echo "::error::The speed test failed on macOS: $url"
+              exit 1
+              ;;
+          esac
