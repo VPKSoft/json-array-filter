@@ -48,6 +48,58 @@ Annotate the constant with `Expression<Person>` (or add `as const`). Without tha
 
 Conditions on objects inside an array field are not supported.
 
+## Filter builder for a UI
+
+`json-array-filter/builder` holds the logic of a filter editor: fields, operators, conditions, groups and validation. It draws nothing, so it works with any UI framework. It is a separate import and adds nothing to the size of `json-array-filter` when it is not used.
+
+```ts
+import { filter } from "json-array-filter";
+import { createFilterBuilder } from "json-array-filter/builder";
+
+const builder = createFilterBuilder<Person>([
+    { name: "surname", label: "Surname", type: "string" },
+    { name: "id", type: "number" },
+    { name: "address.city", label: "City", type: "string" },
+]);
+
+let root = builder.createGroup("or"); // an empty filter matches everything
+const surname = builder.createCondition({ field: "surname", value: "Doe" });
+root = builder.add(root, root.id, surname);
+root = builder.updateCondition(root, surname.id, { operator: "startsWith" });
+
+filter(people, builder.toExpression(root));
+```
+
+The filter is a tree of plain, immutable objects. Every edit returns a new root and keeps the ids, so the root can be the state of a component, and undo only needs the earlier roots:
+
+```tsx
+const [root, setRoot] = useState(() => builder.createGroup());
+const problems = builder.problems(root);
+
+// For each group: its connector, its children and buttons to add more
+<button onClick={() => setRoot(builder.add(root, group.id, builder.createCondition()))}>Add</button>
+
+// For each condition: a list of builder.fields, a list of the operators of its field, and a value
+<input
+    defaultValue={String(condition.value ?? "")}
+    onChange={(e) =>
+        setRoot(
+            builder.updateCondition(root, condition.id, {
+                value: builder.parseValue(condition.field, e.target.value),
+            }),
+        )
+    }
+/>;
+{problems.get(condition.id) === "missing-value" && "Give a value"}
+```
+
+- **Fields** have a `type`: `string`, `number`, `boolean`, or an array of them, such as `string[]`. The name is the path of the field with dots. If a key has a dot in it, give the `path` as an array: `{ name: "Version", path: ["app.version"], type: "string" }`. Set `operators` to offer fewer of them or to change their order.
+- **Operators** are those of the expressions, plus `isNull` and `isNotNull`. `operatorValues(operator)` tells whether to show no input, one, or a list (`in`).
+- **Groups** join all their children with one connector, `"and"` or `"or"`. Put a group inside a group to mix them.
+- **Unfinished conditions** are left out of the expression, and `problems` tells why. A value is missing when it is `undefined`. An empty list is a value for `in`, and it matches nothing.
+- **Other edits:** `setConnector`, `remove` and `move`, for example for drag and drop.
+- **Saving:** store the root as JSON and read it with `builder.load(JSON.parse(text))`, which keeps unfinished conditions too. Or store the expression and read it with `builder.fromExpression(expression)`, which throws if the fields cannot show all of it.
+
 ## Development
 
 The project setup comes from [npm-ts-template](https://github.com/VPKSoftOrg/npm-ts-template). Development uses Node.js 26 (see `.nvmrc`) and needs at least 22.18.
